@@ -551,7 +551,7 @@ function powerOff(){if(st!=='boot'&&st!=='menu')return;st='down';onT=Math.min(on
 function exitGame(){if(cabMode&&st==='live'){document.body.classList.remove('cab');$('game').src='about:blank';releaseKeys();launched=false;st='cabout';zT=0;blk=1;try{window.focus()}catch(e){}return}if(st!=='live'&&st!=='enter')return;try{sessionStorage.removeItem('fliperama:jogo')}catch(e){}$('cut').style.opacity=1;setTimeout(()=>{document.body.classList.remove('live');$('game').src='about:blank';launched=false;st='unzoom';zT=0;blk=1;cam.position.copy(P1);cam.quaternion.copy(q1);$('cut').style.opacity=0;try{window.focus()}catch(e){}},200)}
 addEventListener('message',e=>{const d=e.data;if(!d||e.source!==$('game').contentWindow)return;if(d.fliperama==='sair')exitGame();else if(d.fliperama==='tecla'&&cabMode&&st==='live')keyFeed(String(d.k),d.d?1:0)});
 /* modo "no fliperama": o jogo roda num iframe encaixado (perspectiva) no vão da tela 3D; as teclas do jogo acionam botões e manche do gabinete */
-const KB={j:4,k:5,u:6,i:6,q:7,e:7,n:0,control:0,m:1,alt:1,l:2,' ':3,shift:3},KD={w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]},kHeld=new Set();
+const KB={j:4,k:5,u:6,i:6,q:7,e:7,n:0,control:0,m:1,alt:1,l:2,' ':3,shift:3},KD={w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]},kHeld=new Set();
 function applyKeys(){const cnt=new Array(btns.length).fill(0);let x=0,z=0;
  kHeld.forEach(k=>{if(KB[k]!==undefined)cnt[KB[k]]++;if(KD[k]){x+=KD[k][0];z+=KD[k][1]}});
  btns.forEach((b,i)=>{b.down=cnt[i]?1:0});
