@@ -4,7 +4,9 @@
   "nome": "Bare Knuckle",
   "cor": "#d4382c",
   "cor2": "#ece4d0",
-  "preview": "brawl"
+  "preview": "brawl",
+  "logo": "logo.png",
+  "imagem": "capa.jpg"
  },
  {
   "pasta": "rei-da-pradaria",
