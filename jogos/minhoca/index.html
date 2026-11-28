@@ -1,43 +1,1613 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minhoca</title><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden;display:grid;place-items:center}canvas{image-rendering:pixelated;background:#111}</style></head><body><canvas id="c"></canvas><script>
-/* ===== base comum dos jogos do fliperama: tela 640x370, teclado (WASD + I J K L / setas), pausa, SAIR e avisos ao fliperama ===== */
-const cv=document.getElementById('c'),g=cv.getContext('2d'),W=640,H=370;cv.width=W;cv.height=H;
-const fit=()=>{const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'};addEventListener('resize',fit);fit();
-const K={},par=parent!==window,F="'Press Start 2P',monospace";let S='title',T=0,sc=0,pm=0,HI=0,OM='',AC;
-const fp=(k,d)=>{if(par)try{parent.postMessage({fliperama:'tecla',k,d},'*')}catch(_){}};
-const rc=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
-const tx=(s,x,y,z,c,a)=>{g.font=z+'px '+F;g.textAlign=a||'left';g.textBaseline='middle';g.fillStyle='#000';g.fillText(s,x+1,y+1);g.fillStyle=c||'#fff';g.fillText(s,x,y)};
-const bp=(f,d,v,t)=>{try{AC=AC||new AudioContext();const o=AC.createOscillator(),n=AC.createGain(),a=AC.currentTime;o.type=t||'square';o.frequency.value=f;n.gain.setValueAtTime(v||.04,a);n.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(n);n.connect(AC.destination);o.start(a);o.stop(a+d)}catch(e){}};
-const mv=()=>[(K.d||0)-(K.a||0),(K.s||0)-(K.w||0)],aim=()=>[(K.l||K.arrowright||0)-(K.j||K.arrowleft||0),(K.k||K.arrowdown||0)-(K.i||K.arrowup||0)],rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const back=()=>{try{(window.top||window).location.href='../../index.html'}catch(e){location.href='../../index.html'}};
-const sair=()=>{if(par){try{parent.postMessage({fliperama:'sair'},'*')}catch(e){}setTimeout(back,900)}else back()};
-function over(m){OM=m||'FIM DE JOGO';S='over';if(sc>HI){HI=sc;try{localStorage.setItem('hi:'+G.id,HI)}catch(e){}}bp(150,.5,.07,'sawtooth')}
-const OK=k=>k==='enter'||k===' '||k==='j';
-function kd(k){
- if(S==='title'){if(OK(k)){S='play';G.init();bp(660,.1)}else if(k==='escape')sair()}
- else if(S==='play'){if(k==='escape'||k==='p'){S='pause';pm=0}else if(G.key)G.key(k)}
- else if(S==='pause'){if(k==='w'||k==='s'||k==='arrowup'||k==='arrowdown')pm^=1;else if(OK(k)){if(pm)sair();else S='play'}else if(k==='escape')S='play'}
- else if(S==='over'){if(OK(k)){S='play';G.init();bp(660,.1)}else if(k==='escape')sair()}}
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!e.repeat){K[k]=1;fp(k,1);kd(k)}if(k.startsWith('arrow')||k===' ')e.preventDefault()});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();K[k]=0;fp(k,0)});addEventListener('blur',()=>{for(const k in K)K[k]=0;fp('*',0)});
-let L=0;function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-L)/1e3||0);L=n;T+=dt;g.imageSmoothingEnabled=false;
- if(S==='play')G.update(dt);G.draw();
- if(S!=='play'){rc(0,0,W,H,'rgba(0,0,0,.66)');const b=Math.floor(T*2)%2;
-  if(S==='title'){tx(G.title,W/2,100,G.title.length>12?24:30,G.col,'center');G.sub.forEach((s,i)=>tx(s,W/2,160+i*18,9,'#cfd6e6','center'));if(b)tx('APERTE J OU ENTER',W/2,250,12,'#fff','center');tx('ESC: SAIR',W/2,330,8,'#8793b8','center');if(HI)tx('RECORDE '+HI,W/2,290,9,'#ffd23a','center')}
-  else if(S==='pause'){tx('PAUSA',W/2,120,24,'#fff','center');['CONTINUAR','SAIR'].forEach((s,i)=>tx((pm===i?'> ':'')+s,W/2,190+i*34,14,pm===i?'#ffd23a':'#8793b8','center'))}
-  else{tx(OM,W/2,110,24,G.col,'center');tx('PONTOS '+sc,W/2,170,14,'#fff','center');tx('RECORDE '+HI,W/2,200,10,'#ffd23a','center');if(b)tx('J: JOGAR DE NOVO',W/2,260,11,'#fff','center');tx('ESC: SAIR',W/2,300,9,'#8793b8','center')}}}
-const TS=16,CW=38,RH=20,OX=16,OY=40,DR={w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]};
-const G={id:'minhoca',title:'MINHOCA',col:'#7be05a',sub:['W A S D OU SETAS: VIRAR','COMA AS MACAS PARA CRESCER','NAO BATA NA PAREDE NEM EM VOCE'],
-init(){sc=0;this.s=[[10,10],[9,10],[8,10]];this.d=[1,0];this.q=[];this.t=0;this.sp=.14;this.ap=this.apple()},
-apple(){let a;do{a=[Math.random()*CW|0,Math.random()*RH|0]}while(this.s.some(c=>c[0]===a[0]&&c[1]===a[1]));return a},
-key(k){const m=DR[k];if(!m)return;const l=this.q.length?this.q[this.q.length-1]:this.d;if((m[0]+l[0]||m[1]+l[1])&&this.q.length<3)this.q.push(m)},
-update(dt){this.t+=dt;while(this.t>=this.sp){this.t-=this.sp;if(this.q.length)this.d=this.q.shift();const h=[this.s[0][0]+this.d[0],this.s[0][1]+this.d[1]];
-  if(h[0]<0||h[1]<0||h[0]>=CW||h[1]>=RH||this.s.some(c=>c[0]===h[0]&&c[1]===h[1])){bp(120,.4,.08,'sawtooth');over();return}
-  this.s.unshift(h);if(h[0]===this.ap[0]&&h[1]===this.ap[1]){sc+=10;this.ap=this.apple();this.sp=Math.max(.06,this.sp*.97);bp(880,.1,.05)}else this.s.pop()}},
-draw(){rc(0,0,W,H,'#0f2a14');for(let y=0;y<RH;y++)for(let x=0;x<CW;x++)rc(OX+x*TS,OY+y*TS,TS,TS,(x+y)%2?'#2f7a3a':'#2a7034');rc(OX-3,OY-3,CW*TS+6,3,'#8a5a2a');rc(OX-3,OY+RH*TS,CW*TS+6,3,'#8a5a2a');
- const a=this.ap,ax=OX+a[0]*TS,ay=OY+a[1]*TS;rc(ax+2,ay+3,12,11,'#d93829');rc(ax+4,ay+5,3,3,'#ff8a7a');rc(ax+7,ay,2,4,'#6b3a1a');rc(ax+9,ay+1,4,3,'#3fb84a');
- this.s.forEach((c,i)=>{const x=OX+c[0]*TS,y=OY+c[1]*TS,k=i?(i%2?'#7be05a':'#63c94a'):'#a8f070';rc(x+1,y+1,TS-2,TS-2,k);if(!i){const d=this.d;rc(x+(d[0]>0?10:d[0]<0?2:3),y+(d[1]>0?10:d[1]<0?2:3),3,3,'#000');rc(x+(d[0]>0?10:d[0]<0?2:10),y+(d[1]>0?10:d[1]<0?2:10),3,3,'#000')}});
- tx('PONTOS '+sc,16,18,10,'#fff');tx('TAMANHO '+this.s.length,W-16,18,9,'#7be05a','right')}};
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEON VIPER // Cyber Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #05060c;
+      font-family: 'Rajdhani', sans-serif;
+      color: #e2e8f0;
+    }
+    .font-arcade {
+      font-family: 'Press Start 2P', monospace;
+    }
+    .font-tech {
+      font-family: 'Rajdhani', sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    /* Subtle CRT scanline overlay */
+    .scanlines {
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.28) 50%
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+    .neon-title {
+      text-shadow:
+        0 0 10px rgba(16, 185, 129, 0.9),
+        0 0 25px rgba(16, 185, 129, 0.7),
+        0 0 50px rgba(6, 182, 212, 0.6);
+    }
+    .neon-danger {
+      text-shadow:
+        0 0 10px rgba(244, 63, 94, 0.9),
+        0 0 28px rgba(244, 63, 94, 0.7);
+    }
+    .btn-arcade {
+      transition: all 0.15s ease;
+    }
+    .btn-arcade:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="relative">
 
-try{HI=+localStorage.getItem('hi:'+G.id)||0}catch(e){}try{document.fonts.load("10px 'Press Start 2P'")}catch(e){}
-G.init();requestAnimationFrame(loop);
-</script></body></html>
+  <!-- Main Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Voltar ao Fliperama -->
+  <button id="btnSair" type="button" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:50;font-family:'Press Start 2P',monospace;font-size:10px;padding:10px 16px;background:rgba(2,6,23,.88);color:#e2e8f0;border:2px solid #475569;border-radius:12px;cursor:pointer">SAIR</button>
+
+  <!-- Subtle CRT Scanlines -->
+  <div class="fixed inset-0 scanlines z-10"></div>
+
+  <!-- Minimalist Top HUD -->
+  <div id="hud" class="fixed top-0 left-0 right-0 z-20 px-4 py-3 md:px-8 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+    <!-- Left: Score & High Score -->
+    <div class="flex items-center gap-4 md:gap-6 bg-slate-950/80 border border-slate-800/90 backdrop-blur-md px-4 py-2 rounded-xl shadow-lg">
+      <div>
+        <div class="text-[10px] font-arcade text-slate-400 tracking-wider">PONTOS</div>
+        <div id="hudScore" class="text-lg md:text-xl font-arcade text-emerald-400 mt-1">0000</div>
+      </div>
+      <div class="h-8 w-[1px] bg-slate-800"></div>
+      <div>
+        <div class="text-[10px] font-arcade text-slate-400 tracking-wider">RECORDE</div>
+        <div id="hudHigh" class="text-lg md:text-xl font-arcade text-amber-400 mt-1">0000</div>
+      </div>
+    </div>
+
+    <!-- Center: Combo Bar & Active Power-up -->
+    <div class="flex items-center gap-3">
+      <!-- Combo Gauge -->
+      <div id="comboBox" class="bg-slate-950/80 border border-slate-800/90 backdrop-blur-md px-4 py-2 rounded-xl shadow-lg flex flex-col items-center min-w-[130px]">
+        <div class="flex items-center justify-between w-full mb-1.5">
+          <span class="text-[9px] font-arcade text-slate-400">COMBO</span>
+          <span id="hudComboMult" class="text-xs font-arcade text-cyan-400">x1</span>
+        </div>
+        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-700/70">
+          <div id="hudComboBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-fuchsia-500 transition-all duration-75" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Active Powerup Timer -->
+      <div id="powerupBox" class="hidden bg-slate-950/85 border border-cyan-500/60 backdrop-blur-md px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-2.5">
+        <span id="hudPowerupIcon" class="text-lg">🧲</span>
+        <div>
+          <div id="hudPowerupName" class="text-[9px] font-arcade text-cyan-300">ÍMÃ ATIVO</div>
+          <div class="w-20 h-1.5 bg-slate-900 rounded-full overflow-hidden mt-1">
+            <div id="hudPowerupBar" class="h-full bg-cyan-400" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Mode Badge, Boost Indicator & Mute Toggle -->
+    <div class="flex items-center gap-2.5 pointer-events-auto">
+      <div id="hudBoostBadge" class="hidden sm:flex items-center gap-1.5 bg-slate-950/80 border border-slate-800 px-3 py-2 rounded-xl text-xs font-bold tracking-wider text-slate-400">
+        <span class="w-2 h-2 rounded-full bg-slate-500" id="hudBoostDot"></span>
+        <span>TURBO [SHIFT/ESPAÇO]</span>
+      </div>
+      <div id="hudMode" class="bg-slate-950/80 border border-slate-800 px-3.5 py-2 rounded-xl text-[10px] font-arcade text-cyan-400">
+        CLÁSSICO
+      </div>
+      <button id="btnMute" title="Alternar Áudio" class="bg-slate-950/85 hover:bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-sm text-slate-200 btn-arcade cursor-pointer">
+        🔊
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile On-Screen Controls (Touch) -->
+  <div id="touchControls" class="fixed bottom-4 left-4 right-4 z-20 flex md:hidden items-end justify-between pointer-events-none">
+    <!-- D-Pad -->
+    <div class="grid grid-cols-3 gap-1.5 pointer-events-auto w-36 h-36">
+      <div></div>
+      <button data-dir="UP" class="touch-dir bg-slate-900/75 active:bg-emerald-500/40 border border-slate-700 rounded-xl flex items-center justify-center text-xl text-emerald-300">▲</button>
+      <div></div>
+      <button data-dir="LEFT" class="touch-dir bg-slate-900/75 active:bg-emerald-500/40 border border-slate-700 rounded-xl flex items-center justify-center text-xl text-emerald-300">◄</button>
+      <div class="bg-slate-950/50 rounded-xl border border-slate-800/50"></div>
+      <button data-dir="RIGHT" class="touch-dir bg-slate-900/75 active:bg-emerald-500/40 border border-slate-700 rounded-xl flex items-center justify-center text-xl text-emerald-300">►</button>
+      <div></div>
+      <button data-dir="DOWN" class="touch-dir bg-slate-900/75 active:bg-emerald-500/40 border border-slate-700 rounded-xl flex items-center justify-center text-xl text-emerald-300">▼</button>
+      <div></div>
+    </div>
+
+    <!-- Boost Hold Button -->
+    <button id="btnTouchBoost" class="pointer-events-auto w-24 h-24 rounded-full bg-cyan-950/80 active:bg-cyan-500/50 border-2 border-cyan-400/70 flex flex-col items-center justify-center text-cyan-300 font-arcade text-[9px] shadow-lg">
+      <span class="text-xl mb-1">⚡</span>
+      TURBO
+    </button>
+  </div>
+
+  <!-- Title Screen Overlay -->
+  <div id="titleOverlay" class="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/88 backdrop-blur-md p-4">
+    <div class="max-w-xl w-full bg-slate-900/90 border-2 border-emerald-500/50 rounded-2xl p-6 md:p-8 shadow-[0_0_50px_rgba(16,185,129,0.2)] text-center">
+      <div class="text-xs font-arcade text-cyan-400 tracking-widest mb-2">CYBER ARCADE EDITION</div>
+      <h1 class="text-3xl sm:text-5xl font-arcade text-emerald-400 neon-title leading-tight mb-6">
+        NEON VIPER
+      </h1>
+
+      <!-- Mode Selector -->
+      <div class="mb-5 text-left">
+        <label class="block text-[10px] font-arcade text-slate-400 mb-2.5">MODO DE JOGO</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button data-mode="CLASSICO" class="mode-btn btn-arcade cursor-pointer py-3 px-2 rounded-xl border-2 border-emerald-400 bg-emerald-500/20 text-emerald-300 font-arcade text-[10px] sm:text-xs">
+            CLÁSSICO
+          </button>
+          <button data-mode="PORTAL" class="mode-btn btn-arcade cursor-pointer py-3 px-2 rounded-xl border-2 border-slate-700 bg-slate-950/70 text-slate-400 hover:border-slate-500 font-arcade text-[10px] sm:text-xs">
+            PORTAL
+          </button>
+          <button data-mode="LABIRINTO" class="mode-btn btn-arcade cursor-pointer py-3 px-2 rounded-xl border-2 border-slate-700 bg-slate-950/70 text-slate-400 hover:border-slate-500 font-arcade text-[10px] sm:text-xs">
+            LABIRINTO
+          </button>
+        </div>
+        <p id="modeDesc" class="text-sm text-slate-300 mt-2 font-semibold">
+          Paredes sólidas eletrificadas. Precisão clássica de fliperama.
+        </p>
+      </div>
+
+      <!-- Skin Selector -->
+      <div class="mb-6 text-left">
+        <label class="block text-[10px] font-arcade text-slate-400 mb-2.5">VISUAL DA SERPENTE</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button data-skin="ESMERALDA" class="skin-btn btn-arcade cursor-pointer py-2.5 px-2 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 text-emerald-300 font-arcade text-[9px] sm:text-[10px] flex items-center justify-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-emerald-400 to-cyan-300 inline-block shadow-[0_0_8px_#34d399]"></span>
+            ESMERALDA
+          </button>
+          <button data-skin="PLASMA" class="skin-btn btn-arcade cursor-pointer py-2.5 px-2 rounded-xl border-2 border-slate-700 bg-slate-950/70 text-slate-400 hover:border-slate-500 font-arcade text-[9px] sm:text-[10px] flex items-center justify-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-fuchsia-500 to-purple-400 inline-block shadow-[0_0_8px_#e879f9]"></span>
+            PLASMA
+          </button>
+          <button data-skin="SOLAR" class="skin-btn btn-arcade cursor-pointer py-2.5 px-2 rounded-xl border-2 border-slate-700 bg-slate-950/70 text-slate-400 hover:border-slate-500 font-arcade text-[9px] sm:text-[10px] flex items-center justify-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 inline-block shadow-[0_0_8px_#fbbf24]"></span>
+            SOLAR
+          </button>
+        </div>
+      </div>
+
+      <!-- High Score Banner -->
+      <div class="bg-slate-950/90 border border-amber-500/40 rounded-xl py-3 px-4 mb-6 flex items-center justify-between">
+        <span class="text-[10px] font-arcade text-amber-400">RECORDE (<span id="titleModeLabel">CLÁSSICO</span>)</span>
+        <span id="titleHighScore" class="text-base sm:text-lg font-arcade text-amber-300">0000</span>
+      </div>
+
+      <!-- Start Button -->
+      <button id="btnStart" class="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-arcade text-sm sm:text-base shadow-[0_0_25px_rgba(16,185,129,0.55)] btn-arcade cursor-pointer">
+        INICIAR JOGO
+      </button>
+
+      <!-- Quick Legend -->
+      <div class="mt-5 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400 font-semibold">
+        <span>🎮 WASD / Setas</span>
+        <span>⚡ Segure Shift/Espaço: Turbo</span>
+        <span>🧲 Ímã • 🛡️ Escudo • ⏳ Câmera Lenta</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="gameOverOverlay" class="hidden fixed inset-0 z-30 flex items-center justify-center bg-slate-950/88 backdrop-blur-md p-4">
+    <div class="max-w-md w-full bg-slate-900/95 border-2 border-rose-500/60 rounded-2xl p-6 md:p-8 shadow-[0_0_50px_rgba(244,63,94,0.25)] text-center">
+      <div id="newRecordBadge" class="hidden inline-block bg-amber-500/20 border border-amber-400 text-amber-300 font-arcade text-[10px] px-3 py-1.5 rounded-full mb-3 animate-bounce">
+        ★ NOVO RECORDE! ★
+      </div>
+      <h2 class="text-2xl sm:text-4xl font-arcade text-rose-500 neon-danger mb-2">FIM DE JOGO</h2>
+      <p id="deathReason" class="text-sm text-slate-300 font-semibold mb-6">Colisão detectada na matriz.</p>
+
+      <div class="grid grid-cols-3 gap-2.5 bg-slate-950/90 border border-slate-800 rounded-xl p-4 mb-6">
+        <div>
+          <div class="text-[9px] font-arcade text-slate-400">PONTOS</div>
+          <div id="goScore" class="text-base sm:text-lg font-arcade text-emerald-400 mt-1.5">0</div>
+        </div>
+        <div>
+          <div class="text-[9px] font-arcade text-slate-400">TAMANHO</div>
+          <div id="goLength" class="text-base sm:text-lg font-arcade text-cyan-400 mt-1.5">4</div>
+        </div>
+        <div>
+          <div class="text-[9px] font-arcade text-slate-400">COMBO MAX</div>
+          <div id="goMaxCombo" class="text-base sm:text-lg font-arcade text-fuchsia-400 mt-1.5">x1</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <button id="btnRestart" class="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-arcade text-xs sm:text-sm shadow-[0_0_20px_rgba(16,185,129,0.5)] btn-arcade cursor-pointer">
+          JOGAR NOVAMENTE
+        </button>
+        <button id="btnChangeMode" class="w-full py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-arcade text-xs btn-arcade cursor-pointer">
+          TROCAR MODO
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * NEON VIPER // Cyber Arcade
+     * Single-file HTML5 Canvas Snake with sub-grid smooth interpolation,
+     * Web Audio API procedural sound synthesizer, input queue, power-ups,
+     * combo multiplier, digestive bulges, and 3 arcade modes.
+     */
+
+    // =========================================================================
+    // 1. WEB AUDIO API SYNTHESIZER
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone({ freq = 440, endFreq = null, type = 'sine', duration = 0.12, gain = 0.15, delay = 0 }) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const vol = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+
+        vol.gain.setValueAtTime(0.001, now);
+        vol.gain.linearRampToValueAtTime(gain, now + 0.015);
+        vol.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(vol);
+        vol.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      turn() {
+        this.playTone({ freq: 210, endFreq: 310, type: 'triangle', duration: 0.055, gain: 0.07 });
+      }
+
+      eat(combo = 1) {
+        const base = 360 + Math.min(combo, 6) * 65;
+        this.playTone({ freq: base, endFreq: base * 1.45, type: 'sine', duration: 0.11, gain: 0.16 });
+        this.playTone({ freq: base * 1.5, endFreq: base * 2, type: 'triangle', duration: 0.09, gain: 0.09, delay: 0.04 });
+      }
+
+      golden() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          this.playTone({ freq: n, endFreq: n * 1.05, type: 'triangle', duration: 0.14, gain: 0.14, delay: idx * 0.055 });
+        });
+      }
+
+      powerup() {
+        this.playTone({ freq: 300, endFreq: 600, type: 'sawtooth', duration: 0.14, gain: 0.1 });
+        this.playTone({ freq: 450, endFreq: 900, type: 'sine', duration: 0.18, gain: 0.14, delay: 0.08 });
+      }
+
+      shieldBreak() {
+        this.playTone({ freq: 520, endFreq: 140, type: 'sawtooth', duration: 0.25, gain: 0.18 });
+      }
+
+      boostPulse() {
+        this.playTone({ freq: 110, endFreq: 165, type: 'sawtooth', duration: 0.07, gain: 0.045 });
+      }
+
+      crash() {
+        this.playTone({ freq: 190, endFreq: 42, type: 'sawtooth', duration: 0.42, gain: 0.24 });
+        this.playTone({ freq: 130, endFreq: 32, type: 'square', duration: 0.38, gain: 0.16, delay: 0.04 });
+      }
+
+      highScore() {
+        const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        fanfare.forEach((n, i) => {
+          this.playTone({ freq: n, type: 'square', duration: 0.14, gain: 0.11, delay: i * 0.09 });
+        });
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    // =========================================================================
+    // 2. CONFIGURATION, SKINS & STATE
+    // =========================================================================
+    const SKINS = {
+      ESMERALDA: {
+        head: '#6ee7b7',
+        primary: '#10b981',
+        secondary: '#06b6d4',
+        glow: 'rgba(16, 185, 129, 0.75)',
+        eye: '#022c22',
+        tongue: '#fb7185'
+      },
+      PLASMA: {
+        head: '#f5d0fe',
+        primary: '#d946ef',
+        secondary: '#8b5cf6',
+        glow: 'rgba(217, 70, 239, 0.75)',
+        eye: '#2e1065',
+        tongue: '#38bdf8'
+      },
+      SOLAR: {
+        head: '#fef08a',
+        primary: '#f59e0b',
+        secondary: '#ea580c',
+        glow: 'rgba(245, 158, 11, 0.75)',
+        eye: '#451a03',
+        tongue: '#ef4444'
+      }
+    };
+
+    const MODE_DESCRIPTIONS = {
+      CLASSICO: 'Paredes sólidas eletrificadas. Precisão clássica de fliperama.',
+      PORTAL: 'Atravesse as bordas da arena e reapareça do lado oposto!',
+      LABIRINTO: 'Barreiras neon internas que mudam de posição conforme você pontua.'
+    };
+
+    const POWERUP_TYPES = [
+      { id: 'MAGNET', name: 'ÍMÃ ATIVO', icon: '🧲', color: '#38bdf8', duration: 9000 },
+      { id: 'SHIELD', name: 'ESCUDO ENERGIA', icon: '🛡️', color: '#a855f7', duration: 12000 },
+      { id: 'SLOWMO', name: 'CÂMERA LENTA', icon: '⏳', color: '#34d399', duration: 7500 }
+    ];
+
+    const DIRS = {
+      UP: { x: 0, y: -1 },
+      DOWN: { x: 0, y: 1 },
+      LEFT: { x: -1, y: 0 },
+      RIGHT: { x: 1, y: 0 }
+    };
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Grid & Viewport metrics
+    let cols = 28;
+    let rows = 18;
+    let tileSize = 28;
+    let arenaX = 0;
+    let arenaY = 0;
+    let arenaW = 0;
+    let arenaH = 0;
+
+    // Game settings
+    let selectedMode = 'CLASSICO';
+    let selectedSkin = 'ESMERALDA';
+    let gameState = 'TITLE'; // 'TITLE' | 'PLAYING' | 'GAMEOVER'
+
+    // Snake state (with sub-grid interpolation)
+    let segments = [];      // Current grid positions [{x, y}]
+    let prevSegments = [];  // Previous grid positions [{x, y}] for smooth lerp
+    let moveProgress = 0;   // 0.0 -> 1.0 between grid steps
+    let currentDir = DIRS.RIGHT;
+    let inputQueue = [];    // Up to 2 queued direction vectors
+    let growPending = 0;
+    let bulges = [];        // Digestive bulges [{ dist: 0 }] traveling down the body
+
+    // Collectibles & Obstacles
+    let orb = null;         // { x, y, pulse }
+    let goldenFruit = null; // { x, y, timer, maxTimer }
+    let powerupItem = null; // { x, y, type, timer, maxTimer }
+    let activePowerup = null; // { id, name, icon, color, remaining, max }
+    let walls = [];         // [{ x, y }] for LABIRINTO mode
+
+    // Scoring & Combos
+    let score = 0;
+    let maxLength = 4;
+    let combo = 1;
+    let maxCombo = 1;
+    let comboTimer = 0;
+    const COMBO_MAX_TIME = 4500; // ms
+
+    // Boost & Juice
+    let isBoosting = false;
+    let boostSoundTimer = 0;
+    let particles = [];
+    let popups = [];
+    let shakeTime = 0;
+    let shakeIntensity = 0;
+    let lastFrameTime = performance.now();
+    let globalTime = 0;
+    let goldenSpawnCooldown = 6000;
+    let powerupSpawnCooldown = 10000;
+
+    // =========================================================================
+    // 3. LOCAL STORAGE HELPERS
+    // =========================================================================
+    function getHighScore(mode) {
+      try {
+        return parseInt(localStorage.getItem(`neon_viper_high_${mode}`) || '0', 10) || 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function saveHighScore(mode, val) {
+      try {
+        localStorage.setItem(`neon_viper_high_${mode}`, String(val));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. RESPONSIVE GRID & VIEWPORT LAYOUT
+    // =========================================================================
+    function resizeArena() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const topMargin = 78;
+      const bottomMargin = window.innerWidth < 768 ? 165 : 28;
+      const sideMargin = 24;
+
+      const availW = Math.max(280, canvas.width - sideMargin * 2);
+      const availH = Math.max(240, canvas.height - topMargin - bottomMargin);
+
+      // Determine responsive tile size & grid counts
+      const targetTile = Math.max(20, Math.min(34, Math.floor(Math.min(availW / 24, availH / 16))));
+      cols = Math.max(16, Math.floor(availW / targetTile));
+      rows = Math.max(12, Math.floor(availH / targetTile));
+
+      // Keep even dimensions for cleaner symmetry
+      if (cols % 2 !== 0) cols--;
+      if (rows % 2 !== 0) rows--;
+
+      tileSize = Math.floor(Math.min(availW / cols, availH / rows));
+      arenaW = cols * tileSize;
+      arenaH = rows * tileSize;
+      arenaX = Math.floor((canvas.width - arenaW) / 2);
+      arenaY = Math.floor(topMargin + (availH - arenaH) / 2);
+    }
+
+    window.addEventListener('resize', () => {
+      const wasPlaying = gameState === 'PLAYING';
+      resizeArena();
+      if (wasPlaying) {
+        // Clamp segments safely inside resized arena
+        segments.forEach(s => {
+          s.x = ((s.x % cols) + cols) % cols;
+          s.y = ((s.y % rows) + rows) % rows;
+        });
+        prevSegments = segments.map(s => ({ ...s }));
+        if (orb && (orb.x >= cols || orb.y >= rows)) spawnOrb();
+      }
+    });
+
+    // =========================================================================
+    // 5. GAME INITIALIZATION & ENTITY SPAWNING
+    // =========================================================================
+    function initGame() {
+      resizeArena();
+      const startX = Math.floor(cols / 2) - 2;
+      const startY = Math.floor(rows / 2);
+
+      segments = [
+        { x: startX + 3, y: startY },
+        { x: startX + 2, y: startY },
+        { x: startX + 1, y: startY },
+        { x: startX, y: startY }
+      ];
+      prevSegments = segments.map(s => ({ ...s }));
+      moveProgress = 0;
+      currentDir = DIRS.RIGHT;
+      inputQueue = [];
+      growPending = 0;
+      bulges = [];
+
+      score = 0;
+      maxLength = 4;
+      combo = 1;
+      maxCombo = 1;
+      comboTimer = 0;
+      activePowerup = null;
+      goldenFruit = null;
+      powerupItem = null;
+      particles = [];
+      popups = [];
+      shakeTime = 0;
+      goldenSpawnCooldown = 5000;
+      powerupSpawnCooldown = 8500;
+
+      walls = [];
+      if (selectedMode === 'LABIRINTO') {
+        generateMazeWalls();
+      }
+
+      spawnOrb();
+      updateHUD();
+      gameState = 'PLAYING';
+    }
+
+    function isCellOccupied(x, y, ignoreTail = false) {
+      const limit = ignoreTail ? segments.length - 1 : segments.length;
+      for (let i = 0; i < limit; i++) {
+        if (segments[i].x === x && segments[i].y === y) return true;
+      }
+      for (let i = 0; i < walls.length; i++) {
+        if (walls[i].x === x && walls[i].y === y) return true;
+      }
+      if (orb && orb.x === x && orb.y === y) return true;
+      if (goldenFruit && goldenFruit.x === x && goldenFruit.y === y) return true;
+      if (powerupItem && powerupItem.x === x && powerupItem.y === y) return true;
+      return false;
+    }
+
+    function findFreeCell() {
+      for (let attempt = 0; attempt < 250; attempt++) {
+        const x = Math.floor(Math.random() * cols);
+        const y = Math.floor(Math.random() * rows);
+        // Keep a safe buffer ahead of snake head
+        const head = segments[0];
+        if (Math.abs(x - head.x) + Math.abs(y - head.y) < 3) continue;
+        if (!isCellOccupied(x, y)) return { x, y };
+      }
+      // Fallback linear scan
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          if (!isCellOccupied(x, y)) return { x, y };
+        }
+      }
+      return { x: 1, y: 1 };
+    }
+
+    function generateMazeWalls() {
+      walls = [];
+      const head = segments[0];
+      const blockCount = Math.max(4, Math.floor((cols * rows) / 65));
+
+      for (let b = 0; b < blockCount; b++) {
+        const horizontal = Math.random() > 0.5;
+        const len = 3 + Math.floor(Math.random() * 2);
+        const bx = 2 + Math.floor(Math.random() * (cols - 6));
+        const by = 2 + Math.floor(Math.random() * (rows - 6));
+
+        for (let k = 0; k < len; k++) {
+          const wx = horizontal ? bx + k : bx;
+          const wy = horizontal ? by : by + k;
+          // Ensure safe spawn corridor around center row
+          if (Math.abs(wy - head.y) <= 2 && Math.abs(wx - head.x) <= 6) continue;
+          if (!isCellOccupied(wx, wy)) {
+            walls.push({ x: wx, y: wy });
+          }
+        }
+      }
+      spawnParticles(arenaX + arenaW / 2, arenaY + arenaH / 2, '#38bdf8', 18);
+    }
+
+    function spawnOrb() {
+      const pos = findFreeCell();
+      orb = { x: pos.x, y: pos.y, pulse: 0 };
+    }
+
+    function spawnGoldenFruit() {
+      const pos = findFreeCell();
+      goldenFruit = {
+        x: pos.x,
+        y: pos.y,
+        timer: 7500,
+        maxTimer: 7500
+      };
+      spawnParticles(
+        arenaX + (pos.x + 0.5) * tileSize,
+        arenaY + (pos.y + 0.5) * tileSize,
+        '#fbbf24',
+        14
+      );
+    }
+
+    function spawnPowerup() {
+      const pos = findFreeCell();
+      const type = POWERUP_TYPES[Math.floor(Math.random() * POWERUP_TYPES.length)];
+      powerupItem = {
+        x: pos.x,
+        y: pos.y,
+        type,
+        timer: 9000,
+        maxTimer: 9000
+      };
+      spawnParticles(
+        arenaX + (pos.x + 0.5) * tileSize,
+        arenaY + (pos.y + 0.5) * tileSize,
+        type.color,
+        14
+      );
+    }
+
+    // =========================================================================
+    // 6. JUICE: PARTICLES, POPUPS & SCREEN SHAKE
+    // =========================================================================
+    function spawnParticles(x, y, color, count = 12, speedScale = 1) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (40 + Math.random() * 140) * speedScale;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 2 + Math.random() * 3.5,
+          color,
+          alpha: 1,
+          life: 320 + Math.random() * 280,
+          maxLife: 600
+        });
+      }
+    }
+
+    function addPopup(gridX, gridY, text, color = '#34d399') {
+      popups.push({
+        x: arenaX + (gridX + 0.5) * tileSize,
+        y: arenaY + (gridY + 0.2) * tileSize,
+        text,
+        color,
+        life: 850,
+        maxLife: 850
+      });
+    }
+
+    function triggerShake(intensity = 8, duration = 260) {
+      shakeIntensity = intensity;
+      shakeTime = duration;
+    }
+
+    // =========================================================================
+    // 7. INPUT HANDLING (KEYBOARD, MOUSE & TOUCH)
+    // =========================================================================
+    function queueDirection(dirKey) {
+      if (gameState !== 'PLAYING') return;
+      const newDir = DIRS[dirKey];
+      if (!newDir) return;
+
+      const lastPlannedDir = inputQueue.length > 0 ? inputQueue[inputQueue.length - 1] : currentDir;
+      // Disallow same direction or exact 180-degree reversal
+      if (newDir.x === lastPlannedDir.x && newDir.y === lastPlannedDir.y) return;
+      if (newDir.x === -lastPlannedDir.x && newDir.y === -lastPlannedDir.y) return;
+
+      if (inputQueue.length < 2) {
+        inputQueue.push(newDir);
+        sfx.turn();
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+      }
+
+      if (gameState === 'GAMEOVER') {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          initGame();
+        }
+        return;
+      }
+
+      if (gameState === 'TITLE') {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          document.getElementById('titleOverlay').classList.add('hidden');
+          initGame();
+        }
+        return;
+      }
+
+      switch (e.code) {
+        case 'ArrowUp':
+        case 'KeyW':
+          queueDirection('UP');
+          break;
+        case 'ArrowDown':
+        case 'KeyS':
+          queueDirection('DOWN');
+          break;
+        case 'ArrowLeft':
+        case 'KeyA':
+          queueDirection('LEFT');
+          break;
+        case 'ArrowRight':
+        case 'KeyD':
+          queueDirection('RIGHT');
+          break;
+        case 'ShiftLeft':
+        case 'ShiftRight':
+        case 'Space':
+          isBoosting = true;
+          break;
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'Space') {
+        isBoosting = false;
+      }
+    });
+
+    // Right-click boost on desktop
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('mousedown', (e) => {
+      if (e.button === 2 && gameState === 'PLAYING') isBoosting = true;
+    });
+    window.addEventListener('mouseup', (e) => {
+      if (e.button === 2) isBoosting = false;
+    });
+
+    // Swipe gestures on canvas
+    let touchStartX = 0;
+    let touchStartY = 0;
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (gameState !== 'PLAYING' || e.touches.length === 0) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 24 || Math.abs(dy) > 24) {
+        if (Math.abs(dx) > Math.abs(dy)) {
+          queueDirection(dx > 0 ? 'RIGHT' : 'LEFT');
+        } else {
+          queueDirection(dy > 0 ? 'DOWN' : 'UP');
+        }
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    // On-screen Touch D-pad & Boost
+    document.querySelectorAll('.touch-dir').forEach(btn => {
+      btn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        queueDirection(btn.dataset.dir);
+      });
+    });
+
+    const btnTouchBoost = document.getElementById('btnTouchBoost');
+    btnTouchBoost.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      isBoosting = true;
+    });
+    btnTouchBoost.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      isBoosting = false;
+    });
+
+    // =========================================================================
+    // 8. CORE SIMULATION STEP (DISCRETE GRID TICK + CONTINUOUS INTERPOLATION)
+    // =========================================================================
+    function getMoveIntervalMs() {
+      // Base speed increases subtly as snake grows
+      const lengthBonus = Math.min(48, (segments.length - 4) * 1.4);
+      let interval = Math.max(68, 128 - lengthBonus);
+
+      if (activePowerup && activePowerup.id === 'SLOWMO') {
+        interval *= 1.48;
+      }
+      if (isBoosting) {
+        interval *= 0.56;
+      }
+      return interval;
+    }
+
+    function stepGrid() {
+      // Snapshot current segments for smooth visual interpolation
+      prevSegments = segments.map(s => ({ ...s }));
+
+      if (inputQueue.length > 0) {
+        currentDir = inputQueue.shift();
+      }
+
+      const head = segments[0];
+      let nextX = head.x + currentDir.x;
+      let nextY = head.y + currentDir.y;
+
+      // Boundary collision check
+      if (selectedMode === 'PORTAL') {
+        nextX = (nextX + cols) % cols;
+        nextY = (nextY + rows) % rows;
+      } else {
+        if (nextX < 0 || nextX >= cols || nextY < 0 || nextY >= rows) {
+          if (activePowerup && activePowerup.id === 'SHIELD') {
+            // Shield bounces/wraps safely and consumes shield
+            activePowerup = null;
+            sfx.shieldBreak();
+            triggerShake(10, 260);
+            nextX = (nextX + cols) % cols;
+            nextY = (nextY + rows) % rows;
+            addPopup(nextX, nextY, 'ESCUDO QUEBRADO!', '#c084fc');
+            spawnParticles(arenaX + (nextX + 0.5) * tileSize, arenaY + (nextY + 0.5) * tileSize, '#a855f7', 22);
+          } else {
+            handleGameOver('Impacto contra a barreira externa da arena.');
+            return;
+          }
+        }
+      }
+
+      // Check internal maze walls
+      const hitWallIdx = walls.findIndex(w => w.x === nextX && w.y === nextY);
+      if (hitWallIdx !== -1) {
+        if (activePowerup && activePowerup.id === 'SHIELD') {
+          walls.splice(hitWallIdx, 1);
+          activePowerup = null;
+          sfx.shieldBreak();
+          triggerShake(10, 260);
+          addPopup(nextX, nextY, 'BARREIRA DESTRUÍDA!', '#c084fc');
+          spawnParticles(arenaX + (nextX + 0.5) * tileSize, arenaY + (nextY + 0.5) * tileSize, '#a855f7', 22);
+        } else {
+          handleGameOver('Colisão com barreira de energia interna.');
+          return;
+        }
+      }
+
+      // Check self-collision (ignore tail tip if not growing)
+      const checkLimit = growPending > 0 ? segments.length : segments.length - 1;
+      let hitSelf = false;
+      for (let i = 0; i < checkLimit; i++) {
+        if (segments[i].x === nextX && segments[i].y === nextY) {
+          hitSelf = true;
+          break;
+        }
+      }
+
+      if (hitSelf) {
+        if (activePowerup && activePowerup.id === 'SHIELD') {
+          activePowerup = null;
+          sfx.shieldBreak();
+          triggerShake(10, 260);
+          addPopup(nextX, nextY, 'ESCUDO SALVOU!', '#c084fc');
+          spawnParticles(arenaX + (nextX + 0.5) * tileSize, arenaY + (nextY + 0.5) * tileSize, '#a855f7', 22);
+        } else {
+          handleGameOver('Você colidiu com a própria cauda.');
+          return;
+        }
+      }
+
+      // Advance snake body
+      segments.unshift({ x: nextX, y: nextY });
+      if (growPending > 0) {
+        growPending--;
+        // Keep prevSegments same length for seamless interpolation
+        prevSegments.push({ ...prevSegments[prevSegments.length - 1] });
+      } else {
+        segments.pop();
+      }
+
+      // Advance digestive bulges down the body
+      for (let i = bulges.length - 1; i >= 0; i--) {
+        bulges[i].dist += 1;
+        if (bulges[i].dist >= segments.length - 1) {
+          bulges.splice(i, 1);
+        }
+      }
+
+      // Magnet power-up pulls orb 1 tile closer per step
+      if (activePowerup && activePowerup.id === 'MAGNET' && orb) {
+        const dx = nextX - orb.x;
+        const dy = nextY - orb.y;
+        const dist = Math.abs(dx) + Math.abs(dy);
+        if (dist > 0 && dist <= 6) {
+          let mx = orb.x;
+          let my = orb.y;
+          if (Math.abs(dx) >= Math.abs(dy)) mx += Math.sign(dx);
+          else my += Math.sign(dy);
+          if (!walls.some(w => w.x === mx && w.y === my)) {
+            orb.x = mx;
+            orb.y = my;
+          }
+        }
+      }
+
+      // Check Orb pickup
+      if (orb && nextX === orb.x && nextY === orb.y) {
+        if (comboTimer > 0) {
+          combo = Math.min(5, combo + 1);
+        } else {
+          combo = 1;
+        }
+        maxCombo = Math.max(maxCombo, combo);
+        comboTimer = COMBO_MAX_TIME;
+
+        const boostBonus = isBoosting ? 5 : 0;
+        const gained = (10 + boostBonus) * combo;
+        score += gained;
+        growPending += 1;
+        maxLength = Math.max(maxLength, segments.length + growPending);
+        bulges.push({ dist: 0 });
+
+        sfx.eat(combo);
+        const skin = SKINS[selectedSkin];
+        spawnParticles(
+          arenaX + (nextX + 0.5) * tileSize,
+          arenaY + (nextY + 0.5) * tileSize,
+          skin.head,
+          16
+        );
+        addPopup(nextX, nextY, `+${gained}${combo > 1 ? ` (x${combo})` : ''}`, skin.head);
+
+        // In LABIRINTO mode, shift barriers every 80 points
+        if (selectedMode === 'LABIRINTO' && Math.floor(score / 80) > Math.floor((score - gained) / 80)) {
+          generateMazeWalls();
+          addPopup(nextX, nextY - 1, 'LABIRINTO ALTERADO!', '#38bdf8');
+        }
+
+        spawnOrb();
+      }
+
+      // Check Golden Starfruit pickup
+      if (goldenFruit && nextX === goldenFruit.x && nextY === goldenFruit.y) {
+        combo = Math.min(5, combo + 1);
+        maxCombo = Math.max(maxCombo, combo);
+        comboTimer = COMBO_MAX_TIME;
+
+        const gained = 50 * combo;
+        score += gained;
+        growPending += 2;
+        maxLength = Math.max(maxLength, segments.length + growPending);
+        bulges.push({ dist: 0 });
+
+        sfx.golden();
+        triggerShake(5, 160);
+        spawnParticles(
+          arenaX + (nextX + 0.5) * tileSize,
+          arenaY + (nextY + 0.5) * tileSize,
+          '#fbbf24',
+          24,
+          1.25
+        );
+        addPopup(nextX, nextY, `★ +${gained}!`, '#fde047');
+        goldenFruit = null;
+      }
+
+      // Check Power-up pickup
+      if (powerupItem && nextX === powerupItem.x && nextY === powerupItem.y) {
+        const pType = powerupItem.type;
+        activePowerup = {
+          id: pType.id,
+          name: pType.name,
+          icon: pType.icon,
+          color: pType.color,
+          remaining: pType.duration,
+          max: pType.duration
+        };
+        score += 25 * combo;
+        sfx.powerup();
+        spawnParticles(
+          arenaX + (nextX + 0.5) * tileSize,
+          arenaY + (nextY + 0.5) * tileSize,
+          pType.color,
+          22,
+          1.2
+        );
+        addPopup(nextX, nextY, `${pType.icon} ${pType.name}`, pType.color);
+        powerupItem = null;
+      }
+
+      updateHUD();
+    }
+
+    function handleGameOver(reason) {
+      gameState = 'GAMEOVER';
+      isBoosting = false;
+      sfx.crash();
+      triggerShake(14, 420);
+
+      const head = segments[0];
+      const skin = SKINS[selectedSkin];
+      spawnParticles(
+        arenaX + (head.x + 0.5) * tileSize,
+        arenaY + (head.y + 0.5) * tileSize,
+        skin.primary,
+        36,
+        1.5
+      );
+      spawnParticles(
+        arenaX + (head.x + 0.5) * tileSize,
+        arenaY + (head.y + 0.5) * tileSize,
+        '#f43f5e',
+        24,
+        1.3
+      );
+
+      const prevBest = getHighScore(selectedMode);
+      const isNewRecord = score > prevBest && score > 0;
+      if (isNewRecord) {
+        saveHighScore(selectedMode, score);
+        setTimeout(() => sfx.highScore(), 350);
+      }
+
+      document.getElementById('deathReason').textContent = reason;
+      document.getElementById('goScore').textContent = score;
+      document.getElementById('goLength').textContent = maxLength;
+      document.getElementById('goMaxCombo').textContent = `x${maxCombo}`;
+      document.getElementById('newRecordBadge').classList.toggle('hidden', !isNewRecord);
+
+      updateHUD();
+      setTimeout(() => {
+        if (gameState === 'GAMEOVER') {
+          document.getElementById('gameOverOverlay').classList.remove('hidden');
+        }
+      }, 420);
+    }
+
+    // =========================================================================
+    // 9. HUD & UI UPDATES
+    // =========================================================================
+    function updateHUD() {
+      const high = Math.max(score, getHighScore(selectedMode));
+      document.getElementById('hudScore').textContent = String(score).padStart(4, '0');
+      document.getElementById('hudHigh').textContent = String(high).padStart(4, '0');
+      document.getElementById('hudMode').textContent = selectedMode;
+
+      // Combo bar
+      document.getElementById('hudComboMult').textContent = `x${combo}`;
+      const comboPct = comboTimer > 0 ? Math.max(0, (comboTimer / COMBO_MAX_TIME) * 100) : 0;
+      document.getElementById('hudComboBar').style.width = `${comboPct}%`;
+
+      // Powerup bar
+      const pBox = document.getElementById('powerupBox');
+      if (activePowerup) {
+        pBox.classList.remove('hidden');
+        document.getElementById('hudPowerupIcon').textContent = activePowerup.icon;
+        document.getElementById('hudPowerupName').textContent = activePowerup.name;
+        const pPct = Math.max(0, (activePowerup.remaining / activePowerup.max) * 100);
+        document.getElementById('hudPowerupBar').style.width = `${pPct}%`;
+      } else {
+        pBox.classList.add('hidden');
+      }
+
+      // Boost indicator
+      const boostDot = document.getElementById('hudBoostDot');
+      const boostBadge = document.getElementById('hudBoostBadge');
+      if (isBoosting && gameState === 'PLAYING') {
+        boostDot.className = 'w-2 h-2 rounded-full bg-cyan-400 animate-ping';
+        boostBadge.className = 'hidden sm:flex items-center gap-1.5 bg-cyan-950/90 border border-cyan-400 px-3 py-2 rounded-xl text-xs font-bold tracking-wider text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.4)]';
+      } else {
+        boostDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        boostBadge.className = 'hidden sm:flex items-center gap-1.5 bg-slate-950/80 border border-slate-800 px-3 py-2 rounded-xl text-xs font-bold tracking-wider text-slate-400';
+      }
+    }
+
+    function refreshTitleHighScore() {
+      document.getElementById('titleModeLabel').textContent = selectedMode;
+      document.getElementById('titleHighScore').textContent = String(getHighScore(selectedMode)).padStart(4, '0');
+      document.getElementById('modeDesc').textContent = MODE_DESCRIPTIONS[selectedMode];
+    }
+
+    // =========================================================================
+    // 10. SMOOTH SUB-GRID INTERPOLATION & RENDERING
+    // =========================================================================
+    function getInterpolatedPoints(t) {
+      const pts = [];
+      for (let i = 0; i < segments.length; i++) {
+        const curr = segments[i];
+        const prev = prevSegments[i] || curr;
+
+        let dx = curr.x - prev.x;
+        let dy = curr.y - prev.y;
+
+        // Handle portal wrap-around cleanly without streaking across screen
+        if (Math.abs(dx) > 1) dx = dx > 0 ? dx - cols : dx + cols;
+        if (Math.abs(dy) > 1) dy = dy > 0 ? dy - rows : dy + rows;
+
+        let ix = prev.x + dx * t;
+        let iy = prev.y + dy * t;
+
+        // Keep wrapped coordinate inside [0, cols)
+        ix = ((ix % cols) + cols) % cols;
+        iy = ((iy % rows) + rows) % rows;
+
+        pts.push({
+          x: arenaX + (ix + 0.5) * tileSize,
+          y: arenaY + (iy + 0.5) * tileSize,
+          gridX: ix,
+          gridY: iy
+        });
+      }
+      return pts;
+    }
+
+    function render(dt) {
+      globalTime += dt;
+
+      // Clear deep cyber background
+      ctx.fillStyle = '#05060c';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+
+      // Apply screen shake
+      if (shakeTime > 0) {
+        const mag = (shakeTime / 420) * shakeIntensity;
+        ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+      }
+
+      // Draw Arena Backdrop
+      ctx.fillStyle = '#090d1a';
+      ctx.fillRect(arenaX, arenaY, arenaW, arenaH);
+
+      // Draw Cyber Grid Lines
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let c = 1; c < cols; c++) {
+        const gx = arenaX + c * tileSize;
+        ctx.moveTo(gx, arenaY);
+        ctx.lineTo(gx, arenaY + arenaH);
+      }
+      for (let r = 1; r < rows; r++) {
+        const gy = arenaY + r * tileSize;
+        ctx.moveTo(arenaX, gy);
+        ctx.lineTo(arenaX + arenaW, gy);
+      }
+      ctx.stroke();
+
+      // Draw Glowing Arena Border (Dashed cyan for PORTAL, solid neon for CLÁSSICO/LABIRINTO)
+      ctx.save();
+      if (selectedMode === 'PORTAL') {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.shadowColor = '#0284c7';
+        ctx.shadowBlur = 16;
+        ctx.setLineDash([12, 8]);
+        ctx.lineDashOffset = -globalTime * 0.04;
+      } else {
+        ctx.strokeStyle = '#10b981';
+        ctx.shadowColor = '#10b981';
+        ctx.shadowBlur = 16;
+      }
+      ctx.lineWidth = 3;
+      ctx.strokeRect(arenaX - 1.5, arenaY - 1.5, arenaW + 3, arenaH + 3);
+      ctx.restore();
+
+      // Draw Maze Barrier Walls (LABIRINTO mode)
+      if (walls.length > 0) {
+        walls.forEach(w => {
+          const wx = arenaX + w.x * tileSize + 2;
+          const wy = arenaY + w.y * tileSize + 2;
+          const ws = tileSize - 4;
+          ctx.save();
+          ctx.fillStyle = '#1e1b4b';
+          ctx.strokeStyle = '#f43f5e';
+          ctx.shadowColor = '#f43f5e';
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(wx, wy, ws, ws, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // Draw Standard Energy Orb
+      if (orb) {
+        const ox = arenaX + (orb.x + 0.5) * tileSize;
+        const oy = arenaY + (orb.y + 0.5) * tileSize;
+        const pulse = Math.sin(globalTime * 0.008) * 2.5;
+        const r = tileSize * 0.3 + pulse * 0.4;
+
+        ctx.save();
+        ctx.shadowColor = '#22d3ee';
+        ctx.shadowBlur = 16;
+        const grad = ctx.createRadialGradient(ox, oy, 2, ox, oy, r * 1.4);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.5, '#22d3ee');
+        grad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(ox, oy, r * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw Timed Golden Starfruit with circular timer ring
+      if (goldenFruit) {
+        const gx = arenaX + (goldenFruit.x + 0.5) * tileSize;
+        const gy = arenaY + (goldenFruit.y + 0.5) * tileSize;
+        const ratio = Math.max(0, goldenFruit.timer / goldenFruit.maxTimer);
+
+        ctx.save();
+        // Shrinking timer arc
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(gx, gy, tileSize * 0.46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+        ctx.stroke();
+
+        // Glowing Starfruit core
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        const spikes = 5;
+        const outerR = tileSize * 0.34;
+        const innerR = tileSize * 0.16;
+        for (let i = 0; i < spikes * 2; i++) {
+          const rad = i % 2 === 0 ? outerR : innerR;
+          const ang = (i * Math.PI) / spikes + globalTime * 0.004;
+          const sx = gx + Math.cos(ang) * rad;
+          const sy = gy + Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw Power-Up Item
+      if (powerupItem) {
+        const px = arenaX + (powerupItem.x + 0.5) * tileSize;
+        const py = arenaY + (powerupItem.y + 0.5) * tileSize;
+        const ratio = Math.max(0, powerupItem.timer / powerupItem.maxTimer);
+
+        ctx.save();
+        ctx.strokeStyle = powerupItem.type.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(px, py, tileSize * 0.46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.beginPath();
+        ctx.arc(px, py, tileSize * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = `${Math.floor(tileSize * 0.55)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(powerupItem.type.icon, px, py + 1);
+        ctx.restore();
+      }
+
+      // Draw Snake (Smoothly Interpolated)
+      if (segments.length > 0) {
+        const t = gameState === 'PLAYING' ? Math.min(1, moveProgress) : 1;
+        const pts = getInterpolatedPoints(t);
+        const skin = SKINS[selectedSkin];
+
+        ctx.save();
+        ctx.shadowColor = skin.glow;
+        ctx.shadowBlur = isBoosting ? 22 : 12;
+
+        // Draw body segments from tail to neck
+        for (let i = pts.length - 1; i >= 1; i--) {
+          const p = pts[i];
+          const progressAlongBody = i / pts.length;
+          // Taper gracefully toward tail
+          let radius = tileSize * (0.44 - progressAlongBody * 0.2);
+
+          // Digestive bulge expansion
+          for (let b = 0; b < bulges.length; b++) {
+            const distDiff = Math.abs(i - (bulges[b].dist + t));
+            if (distDiff < 1.2) {
+              radius += (1.2 - distDiff) * (tileSize * 0.13);
+            }
+          }
+
+          ctx.fillStyle = i % 2 === 0 ? skin.primary : skin.secondary;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(4, radius), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Shield aura around snake head if active
+        const headPt = pts[0];
+        if (activePowerup && activePowerup.id === 'SHIELD') {
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(headPt.x, headPt.y, tileSize * 0.65 + Math.sin(globalTime * 0.01) * 2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Expressive Head
+        const headRadius = tileSize * 0.48;
+        ctx.fillStyle = skin.head;
+        ctx.beginPath();
+        ctx.arc(headPt.x, headPt.y, headRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Flicking Forked Tongue
+        const tongueCycle = Math.sin(globalTime * 0.018);
+        if (tongueCycle > 0.15) {
+          const tongueLen = tileSize * (0.35 + tongueCycle * 0.25);
+          const tx = headPt.x + currentDir.x * (headRadius + tongueLen);
+          const ty = headPt.y + currentDir.y * (headRadius + tongueLen);
+          const perpX = -currentDir.y * 4;
+          const perpY = currentDir.x * 4;
+
+          ctx.strokeStyle = skin.tongue;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(headPt.x + currentDir.x * headRadius * 0.8, headPt.y + currentDir.y * headRadius * 0.8);
+          ctx.lineTo(tx, ty);
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(tx + currentDir.x * 4 + perpX, ty + currentDir.y * 4 + perpY);
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(tx + currentDir.x * 4 - perpX, ty + currentDir.y * 4 - perpY);
+          ctx.stroke();
+        }
+
+        // Directional Eyes
+        const eyeForward = headRadius * 0.36;
+        const eyeSide = headRadius * 0.44;
+        const perpX = -currentDir.y;
+        const perpY = currentDir.x;
+
+        const eye1X = headPt.x + currentDir.x * eyeForward + perpX * eyeSide;
+        const eye1Y = headPt.y + currentDir.y * eyeForward + perpY * eyeSide;
+        const eye2X = headPt.x + currentDir.x * eyeForward - perpX * eyeSide;
+        const eye2Y = headPt.y + currentDir.y * eyeForward - perpY * eyeSide;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(eye1X, eye1Y, tileSize * 0.13, 0, Math.PI * 2);
+        ctx.arc(eye2X, eye2Y, tileSize * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = skin.eye;
+        ctx.beginPath();
+        ctx.arc(eye1X + currentDir.x * 1.5, eye1Y + currentDir.y * 1.5, tileSize * 0.065, 0, Math.PI * 2);
+        ctx.arc(eye2X + currentDir.x * 1.5, eye2Y + currentDir.y * 1.5, tileSize * 0.065, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Render Particles
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        ctx.restore();
+      }
+
+      // Render Floating Score Popups
+      for (let i = 0; i < popups.length; i++) {
+        const pop = popups[i];
+        const alpha = Math.max(0, pop.life / pop.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = 'bold 11px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = pop.color;
+        ctx.shadowColor = '#000000';
+        ctx.shadowBlur = 6;
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 11. MAIN ANIMATION LOOP
+    // =========================================================================
+    function gameLoop(now) {
+      const dt = Math.min(100, now - lastFrameTime);
+      lastFrameTime = now;
+
+      if (shakeTime > 0) {
+        shakeTime = Math.max(0, shakeTime - dt);
+      }
+
+      // Update Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * (dt / 1000);
+        p.y += p.vy * (dt / 1000);
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      // Update Popups
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y -= 34 * (dt / 1000);
+        pop.life -= dt;
+        if (pop.life <= 0) popups.splice(i, 1);
+      }
+
+      if (gameState === 'PLAYING') {
+        const interval = getMoveIntervalMs();
+        moveProgress += dt / interval;
+
+        // Boost thruster trail & audio pulse
+        if (isBoosting) {
+          boostSoundTimer -= dt;
+          if (boostSoundTimer <= 0) {
+            sfx.boostPulse();
+            boostSoundTimer = 140;
+          }
+          const pts = getInterpolatedPoints(Math.min(1, moveProgress));
+          const tail = pts[pts.length - 1];
+          if (tail && Math.random() < 0.65) {
+            spawnParticles(tail.x, tail.y, SKINS[selectedSkin].secondary, 1, 0.45);
+          }
+        }
+
+        while (moveProgress >= 1 && gameState === 'PLAYING') {
+          moveProgress -= 1;
+          stepGrid();
+        }
+
+        // Update Combo Timer
+        if (comboTimer > 0) {
+          comboTimer = Math.max(0, comboTimer - dt);
+          if (comboTimer === 0 && combo > 1) {
+            combo = 1;
+          }
+        }
+
+        // Update Active Power-Up Timer
+        if (activePowerup) {
+          activePowerup.remaining -= dt;
+          if (activePowerup.remaining <= 0) {
+            activePowerup = null;
+          }
+        }
+
+        // Update Golden Starfruit Spawn & Timer
+        if (goldenFruit) {
+          goldenFruit.timer -= dt;
+          if (goldenFruit.timer <= 0) goldenFruit = null;
+        } else {
+          goldenSpawnCooldown -= dt;
+          if (goldenSpawnCooldown <= 0) {
+            spawnGoldenFruit();
+            goldenSpawnCooldown = 11000 + Math.random() * 5000;
+          }
+        }
+
+        // Update Power-Up Spawn & Timer
+        if (powerupItem) {
+          powerupItem.timer -= dt;
+          if (powerupItem.timer <= 0) powerupItem = null;
+        } else {
+          powerupSpawnCooldown -= dt;
+          if (powerupSpawnCooldown <= 0) {
+            spawnPowerup();
+            powerupSpawnCooldown = 14000 + Math.random() * 6000;
+          }
+        }
+
+        updateHUD();
+      }
+
+      render(dt);
+      requestAnimationFrame(gameLoop);
+    }
+
+    // =========================================================================
+    // 12. UI EVENT LISTENERS
+    // =========================================================================
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          const active = b.dataset.mode === selectedMode;
+          b.className = active
+            ? 'mode-btn btn-arcade cursor-pointer py-3 px-2 rounded-xl border-2 border-emerald-400 bg-emerald-500/20 text-emerald-300 font-arcade text-[10px] sm:text-xs'
+            : 'mode-btn btn-arcade cursor-pointer py-3 px-2 rounded-xl border-2 border-slate-700 bg-slate-950/70 text-slate-400 hover:border-slate-500 font-arcade text-[10px] sm:text-xs';
+        });
+        refreshTitleHighScore();
+      });
+    });
+
+    document.querySelectorAll('.skin-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedSkin = btn.dataset.skin;
+        document.querySelectorAll('.skin-btn').forEach(b => {
+          const active = b.dataset.skin === selectedSkin;
+          b.classList.toggle('border-emerald-400', active);
+          b.classList.toggle('bg-emerald-500/15', active);
+          b.classList.toggle('text-emerald-300', active);
+          b.classList.toggle('border-slate-700', !active);
+          b.classList.toggle('bg-slate-950/70', !active);
+          b.classList.toggle('text-slate-400', !active);
+        });
+      });
+    });
+
+    document.getElementById('btnStart').addEventListener('click', () => {
+      sfx.init();
+      document.getElementById('titleOverlay').classList.add('hidden');
+      initGame();
+    });
+
+    document.getElementById('btnRestart').addEventListener('click', () => {
+      sfx.init();
+      document.getElementById('gameOverOverlay').classList.add('hidden');
+      initGame();
+    });
+
+    document.getElementById('btnChangeMode').addEventListener('click', () => {
+      document.getElementById('gameOverOverlay').classList.add('hidden');
+      refreshTitleHighScore();
+      document.getElementById('titleOverlay').classList.remove('hidden');
+      gameState = 'TITLE';
+    });
+
+    document.getElementById('btnMute').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      document.getElementById('btnMute').textContent = sfx.muted ? '🔇' : '🔊';
+    });
+
+    // --- INTEGRAÇÃO COM O FLIPERAMA ---
+    // SAIR: avisa o fliperama para voltar (a tela se afasta). Se o jogo estiver aberto sozinho, volta pela pasta.
+    document.getElementById('btnSair').addEventListener('click', () => {
+      if (window.parent !== window) {
+        try { window.parent.postMessage({ fliperama: 'sair' }, '*'); } catch (e) {}
+        setTimeout(() => { try { top.location.href = '../../index.html'; } catch (e) {} }, 900);
+      } else {
+        location.href = '../../index.html';
+      }
+    });
+    // Teclas e cliques: o fliperama anima o joystick e os botões do gabinete conforme você joga.
+    (function () {
+      const avisar = (k, d) => {
+        if (window.parent === window) return;
+        try { window.parent.postMessage({ fliperama: 'tecla', k, d }, '*'); } catch (e) {}
+      };
+      window.addEventListener('keydown', e => { if (!e.repeat) avisar(e.key.toLowerCase(), 1); }, true);
+      window.addEventListener('keyup', e => avisar(e.key.toLowerCase(), 0), true);
+      window.addEventListener('blur', () => avisar('*', 0));
+      window.addEventListener('mousedown', e => avisar(e.button === 0 ? 'j' : e.button === 2 ? 'k' : 'q', 1), true);
+      window.addEventListener('mouseup', e => avisar(e.button === 0 ? 'j' : e.button === 2 ? 'k' : 'q', 0), true);
+    })();
+
+    // Boot
+    window.onload = function () {
+      resizeArena();
+      refreshTitleHighScore();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
