@@ -230,7 +230,7 @@ const DEFG=GAMES[0];
 function loadGames(){fetch('games.json?v='+Date.now()).then(r=>r.json()).then(L=>{
  GAMES=L.map(e=>{const base='jogos/'+e.pasta+'/',fam=e.fonte,sty=e.estilo||'400';
   if(fam&&e.fonteArquivo){try{new FontFace(fam,'url('+base+e.fonteArquivo+')').load().then(f=>document.fonts.add(f))}catch(_){}}else if(fam){const l=document.createElement('link');l.rel='stylesheet';l.href=e.fonteUrl||'https://fonts.googleapis.com/css2?family='+encodeURIComponent(fam).replace(/%20/g,'+')+'&display=swap';document.head.appendChild(l);try{document.fonts.load(sty+' 20px "'+fam+'"')}catch(_){}}
-  const g={logoSrc:e.logo?base+e.logo:null,n:e.nome||e.pasta,f:fam?sty+' {s}px "'+fam+'",Georgia,serif':FD,c:e.cor||'#ece4d0',c2:e.cor2||'#8a8272',ok:1,p:e.preview||'generic',src:e.src||base+'index.html'};
+  const g={logoEsc:e.logoEscala||1,logoSrc:e.logo?base+e.logo:null,n:e.nome||e.pasta,f:fam?sty+' {s}px "'+fam+'",Georgia,serif':FD,c:e.cor||'#ece4d0',c2:e.cor2||'#8a8272',ok:1,p:e.preview||'generic',src:e.src||base+'index.html'};
   if(e.imagem){g.img=new Image();g.img.src=base+e.imagem}
   if(String(g.n).toLowerCase()===DEFG.n.toLowerCase()||e.pasta==='bare-knuckle'){if(!g.logoSrc){g.logoSrc=DEFG.logoSrc;g.logoPx=DEFG.logoPx||null}if(!e.imagem)g.img=DEFG.img}   /* o Bare Knuckle sempre tem logo e capa embutidas, mesmo que o games.json não as informe */
   return g});sel=0;rowTop=0;sortGames()}).catch(()=>{})}
@@ -289,7 +289,7 @@ maze(g,t,x,y,w,h){g.fillStyle='#05061a';g.fillRect(x,y,w,h);g.strokeStyle='#3d5a
 const PX={navy:'#162447',deep:'#0e1832',slot:'#1f3363',line:'#2f4a8a',hi:'#6f8bd0',cream:'#f2ead3',dim:'#8793b8',faint:'#6676a3',red:'#d93829',grn:'#58e05c',dot:'#1b2c58'};
 const BF={A:'01110 10001 10001 11111 10001 10001 10001',B:'11110 10001 10001 11110 10001 10001 11110',C:'01110 10001 10000 10000 10000 10001 01110',D:'11110 10001 10001 10001 10001 10001 11110',E:'11111 10000 10000 11110 10000 10000 11111',F:'11111 10000 10000 11110 10000 10000 10000',G:'01110 10001 10000 10111 10001 10001 01111',H:'10001 10001 10001 11111 10001 10001 10001',I:'01110 00100 00100 00100 00100 00100 01110',J:'00111 00010 00010 00010 00010 10010 01100',K:'10001 10010 10100 11000 10100 10010 10001',L:'10000 10000 10000 10000 10000 10000 11111',M:'10001 11011 10101 10101 10001 10001 10001',N:'10001 11001 10101 10011 10001 10001 10001',O:'01110 10001 10001 10001 10001 10001 01110',P:'11110 10001 10001 11110 10000 10000 10000',Q:'01110 10001 10001 10001 10101 10010 01101',R:'11110 10001 10001 11110 10100 10010 10001',S:'01111 10000 10000 01110 00001 00001 11110',T:'11111 00100 00100 00100 00100 00100 00100',U:'10001 10001 10001 10001 10001 10001 01110',V:'10001 10001 10001 10001 10001 01010 00100',W:'10001 10001 10001 10101 10101 11011 10001',X:'10001 10001 01010 00100 01010 10001 10001',Y:'10001 10001 01010 00100 00100 00100 00100',Z:'11111 00001 00010 00100 01000 10000 11111',
 '0':'01110 10001 10011 10101 11001 10001 01110','1':'00100 01100 00100 00100 00100 00100 01110','2':'01110 10001 00001 00010 00100 01000 11111','3':'11110 00001 00001 01110 00001 00001 11110','4':'00010 00110 01010 10010 11111 00010 00010','5':'11111 10000 11110 00001 00001 10001 01110','6':'00110 01000 10000 11110 10001 10001 01110','7':'11111 00001 00010 00100 01000 01000 01000','8':'01110 10001 10001 01110 10001 10001 01110','9':'01110 10001 10001 01111 00001 00010 01100',
-'-':'00000 00000 00000 11111 00000 00000 00000','_':'00000 00000 00000 00000 00000 00000 11111','#':'01010 01010 11111 01010 11111 01010 01010',':':'00000 00100 00100 00000 00100 00100 00000','.':'00000 00000 00000 00000 00000 01100 01100','!':'00100 00100 00100 00100 00100 00000 00100','?':'01110 10001 00001 00010 00100 00000 00100','/':'00001 00001 00010 00100 01000 10000 10000',',':'00000 00000 00000 00000 00110 00100 01000','(':'00010 00100 01000 01000 01000 00100 00010',')':'01000 00100 00010 00010 00010 00100 01000'};
+'-':'00000 00000 00000 11111 00000 00000 00000','_':'00000 00000 00000 00000 00000 00000 11111','#':'01010 01010 11111 01010 11111 01010 01010',':':'00000 00100 00100 00000 00100 00100 00000','.':'00000 00000 00000 00000 00000 01100 01100','!':'00100 00100 00100 00100 00100 00000 00100','?':'01110 10001 00001 00010 00100 00000 00100','/':'00001 00001 00010 00100 01000 10000 10000',',':'00000 00000 00000 00000 00110 00100 01000',"'":'00100 00100 01000 00000 00000 00000 00000','(':'00010 00100 01000 01000 01000 00100 00010',')':'01000 00100 00010 00010 00010 00100 01000'};
 for(const k in BF)BF[k]=BF[k].split(' ');
 const bnorm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
 const bw=(s,k)=>bnorm(s).length*6*k-k;
@@ -323,7 +323,7 @@ let PF={nome:'KAORY_BR',av:0,bio:''},CFG={som:1,crt:1,modo:'cheia'},NOTIFS=[],mo
 try{Object.assign(PF,JSON.parse(localStorage.getItem('fliperama:perfil')||'{}'));Object.assign(CFG,JSON.parse(localStorage.getItem('fliperama:cfg')||'{}'));NOTIFS=JSON.parse(localStorage.getItem('fliperama:notif')||'[]')}catch(_){}
 const sv=(k,v)=>{try{localStorage.setItem('fliperama:'+k,JSON.stringify(v))}catch(_){}};
 window.fliperamaNotificar=txt=>{NOTIFS.unshift({t:String(txt).slice(0,80),l:0});NOTIFS=NOTIFS.slice(0,20);sv('notif',NOTIFS)};
-const okName=v=>bnorm(v).replace(/[^A-Z0-9_\-. #]/g,'').slice(0,14),okBio=v=>bnorm(v).replace(/[^A-Z0-9_\-.#:!?\/(), ]/g,'').slice(0,120);
+const okName=v=>bnorm(v).replace(/[^A-Z0-9_\-. #]/g,'').slice(0,14),okBio=v=>bnorm(v).replace(/[^A-Z0-9_\-.#:!?\/(),' ]/g,'').slice(0,120);
 const BODY=NINJA.slice(9),BASE={k:'#0a1126',s:'#f4c995',S:'#c9996b',w:'#ffffff',e:'#111522'};
 const mkAv=(nome,head,pal)=>({nome,rows:head.concat(BODY),pal:Object.assign({},BASE,pal)});
 const AV=[{nome:'NINJA',rows:NINJA,pal:NPAL},
@@ -382,9 +382,9 @@ function drawModal(g,t){MH.length=0;g.fillStyle='rgba(5,9,24,.74)';g.fillRect(0,
   BT(g,'TAB: TROCAR CAMPO   ENTER: SALVAR   ESC: SAIR',X+W/2,Y+204,PX.faint,1,'c');
   mbtn(g,X+W-232,Y+222,104,26,'CANCELAR','cancel');mbtn(g,X+W-120,Y+222,106,26,'SALVAR','salvar',PX.cream,PX.navy)}}
 /* logo do jogo em pixel art: recorta, reduz a poucas células (1,5 un. lógicas cada), limita as cores e remove o suavizado */
-function pixLogo(img){const K=Math.min(1,520/img.naturalWidth),tw=Math.max(1,Math.round(img.naturalWidth*K)),th=Math.max(1,Math.round(img.naturalHeight*K)),c0=document.createElement('canvas');c0.width=tw;c0.height=th;const x0=c0.getContext('2d');x0.drawImage(img,0,0,tw,th);
+function pixLogo(img,esc){esc=esc||1;const K=Math.min(1,520/img.naturalWidth),tw=Math.max(1,Math.round(img.naturalWidth*K)),th=Math.max(1,Math.round(img.naturalHeight*K)),c0=document.createElement('canvas');c0.width=tw;c0.height=th;const x0=c0.getContext('2d');x0.drawImage(img,0,0,tw,th);
  let bx=0,by=0,bw2=tw,bh2=th;try{const d=x0.getImageData(0,0,tw,th).data;let x1=0,y1=0;bx=tw;by=th;for(let y=0;y<th;y++)for(let x=0;x<tw;x++)if(d[(y*tw+x)*4+3]>20){if(x<bx)bx=x;if(x>x1)x1=x;if(y<by)by=y;if(y>y1)y1=y}if(x1>=bx&&y1>=by){bw2=x1-bx+1;bh2=y1-by+1}else{bx=by=0}}catch(_){bx=by=0;bw2=tw;bh2=th}
- let ch=82,cw=Math.round(ch*bw2/bh2);if(cw>195){cw=195;ch=Math.round(cw*bh2/bw2)}
+ let ch=Math.round(82*esc),cw=Math.round(ch*bw2/bh2);if(cw>Math.round(195*esc)){cw=Math.round(195*esc);ch=Math.round(cw*bh2/bw2)}
  const o=document.createElement('canvas');o.width=cw;o.height=ch;const g=o.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c0,bx,by,bw2,bh2,0,0,cw,ch);
  try{const id=g.getImageData(0,0,cw,ch),d=id.data;for(let i=0;i<d.length;i+=4){if(d[i+3]<110){d[i+3]=0;continue}d[i+3]=255;for(let k=0;k<3;k++)d[i+k]=Math.min(255,Math.round(d[i+k]/36)*36)}g.putImageData(id,0,0)}catch(_){}
  return o}
@@ -436,7 +436,7 @@ function drawMenu(t){
   }
   /* --- coluna da direita: título grande com brilho + visual do jogo (pixels visíveis) mais embaixo --- */
   const cx=483,PW=294,PH=165,px=cx-PW/2,py=176;
-  if(G.logoSrc&&!G._lg){G._lg=1;const im=new Image();im.onload=()=>{G.logoPx=pixLogo(im)};im.src=G.logoSrc}
+  if(G.logoSrc&&!G._lg){G._lg=1;const im=new Image();im.onload=()=>{G.logoPx=pixLogo(im,G.logoEsc)};im.src=G.logoSrc}
   if(G.logoPx)drawLogo(g,G,cx);else{
   const ws=String(G.n).split(' '),lines=ws.length>1?ws:[G.n],fnt=s=>(G.f||FD).replace('{s}',s);
   let tsz=50,lw;const maxW=270,zone=112;
