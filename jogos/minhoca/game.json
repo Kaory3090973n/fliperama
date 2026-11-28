@@ -1,7 +1,10 @@
 {
-  "nome": "Minhoca",
-  "cor": "#7be05a",
-  "cor2": "#ece4d0",
-  "preview": "snake",
-  "fonte": "Press Start 2P"
+ "pasta": "minhoca",
+ "nome": "Self Trap",
+ "cor": "#7be05a",
+ "cor2": "#b04be0",
+ "preview": "snake",
+ "fonte": "Press Start 2P",
+ "logo": "logo.png",
+ "logoEscala": 0.9
 }
