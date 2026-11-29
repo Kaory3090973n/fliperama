@@ -16,7 +16,8 @@
     "preview": "space",
     "fonte": "Press Start 2P",
     "logo": "logo.png",
-    "imagem": "capa.jpg"
+    "imagem": "capa.jpg",
+    "logoFiel": true
   },
   {
     "pasta": "junimo-kart",
@@ -26,7 +27,8 @@
     "preview": "race",
     "fonte": "Press Start 2P",
     "logo": "logo.png",
-    "imagem": "capa.jpg"
+    "imagem": "capa.jpg",
+    "logoFiel": true
   },
   {
     "pasta": "bad-ice-cream",

@@ -230,7 +230,7 @@ const DEFG=GAMES[0];
 function loadGames(){fetch('games.json?v='+Date.now()).then(r=>r.json()).then(L=>{
  GAMES=L.map(e=>{const base='jogos/'+e.pasta+'/',fam=e.fonte,sty=e.estilo||'400';
   if(fam&&e.fonteArquivo){try{new FontFace(fam,'url('+base+e.fonteArquivo+')').load().then(f=>document.fonts.add(f))}catch(_){}}else if(fam){const l=document.createElement('link');l.rel='stylesheet';l.href=e.fonteUrl||'https://fonts.googleapis.com/css2?family='+encodeURIComponent(fam).replace(/%20/g,'+')+'&display=swap';document.head.appendChild(l);try{document.fonts.load(sty+' 20px "'+fam+'"')}catch(_){}}
-  const g={logoEsc:e.logoEscala||1,logoSrc:e.logo?base+e.logo:null,n:e.nome||e.pasta,f:fam?sty+' {s}px "'+fam+'",Georgia,serif':FD,c:e.cor||'#ece4d0',c2:e.cor2||'#8a8272',ok:1,p:e.preview||'generic',src:e.src||base+'index.html'};
+  const g={logoFiel:!!e.logoFiel,logoEsc:e.logoEscala||1,logoSrc:e.logo?base+e.logo:null,n:e.nome||e.pasta,f:fam?sty+' {s}px "'+fam+'",Georgia,serif':FD,c:e.cor||'#ece4d0',c2:e.cor2||'#8a8272',ok:1,p:e.preview||'generic',src:e.src||base+'index.html'};
   if(e.imagem){g.img=new Image();g.img.src=base+e.imagem}
   return g});sel=0;rowTop=0;sortGames()}).catch(()=>{})}
 let FAV=[];try{FAV=JSON.parse(localStorage.getItem('fliperama:fav')||'[]')}catch(_){}
@@ -387,7 +387,9 @@ function pixLogo(img,esc){esc=esc||1;const K=Math.min(1,520/img.naturalWidth),tw
  const o=document.createElement('canvas');o.width=cw;o.height=ch;const g=o.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c0,bx,by,bw2,bh2,0,0,cw,ch);
  try{const id=g.getImageData(0,0,cw,ch),d=id.data;for(let i=0;i<d.length;i+=4){if(d[i+3]<110){d[i+3]=0;continue}d[i+3]=255;for(let k=0;k<3;k++)d[i+k]=Math.min(255,Math.round(d[i+k]/36)*36)}g.putImageData(id,0,0)}catch(_){}
  return o}
-function drawLogo(g,G,cx){const o=G.logoPx,k=1.5,w=o.width*k,h=o.height*k,x=Math.round((cx-w/2)*2)/2,y=46+Math.round((126-h)/2*2)/2;
+/* logo "fiel": mostra a imagem como ela é (sem reduzir cores, sem pixelar e sem brilho) — ligue com "logoFiel": true no game.json */
+function fielLogo(im){const s=Math.min(584/im.naturalWidth,252/im.naturalHeight),w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s)),o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);o._fiel=1;return o}
+function drawLogo(g,G,cx){if(G.logoPx._fiel){const o=G.logoPx,w=o.width/2,h=o.height/2;g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(o,Math.round((cx-w/2)*2)/2,46+Math.round((126-h)/2*2)/2,w,h);g.restore();return}const o=G.logoPx,k=1.5,w=o.width*k,h=o.height*k,x=Math.round((cx-w/2)*2)/2,y=46+Math.round((126-h)/2*2)/2;
  const hg=g.createRadialGradient(cx,y+h/2,10,cx,y+h/2,190);hg.addColorStop(0,'rgba(217,56,41,.26)');hg.addColorStop(1,'rgba(217,56,41,0)');g.fillStyle=hg;g.fillRect(cx-170,44,340,138);
  g.save();g.imageSmoothingEnabled=false;g.shadowColor=G.c||'#d4382c';g.shadowBlur=24;g.drawImage(o,x,y,w,h);g.shadowBlur=10;g.drawImage(o,x,y,w,h);g.restore();g.imageSmoothingEnabled=false;g.drawImage(o,x,y,w,h)}
 function drawMenu(t){
@@ -434,7 +436,7 @@ function drawMenu(t){
   }
   /* --- coluna da direita: título grande com brilho + visual do jogo (pixels visíveis) mais embaixo --- */
   const cx=483,PW=294,PH=165,px=cx-PW/2,py=176;
-  if(G.logoSrc&&!G._lg){G._lg=1;const im=new Image();im.onload=()=>{G.logoPx=pixLogo(im,G.logoEsc)};im.src=G.logoSrc}
+  if(G.logoSrc&&!G._lg){G._lg=1;const im=new Image();im.onload=()=>{G.logoPx=G.logoFiel?fielLogo(im):pixLogo(im,G.logoEsc)};im.src=G.logoSrc}
   if(G.logoPx)drawLogo(g,G,cx);else{
   const ws=String(G.n).split(' '),lines=ws.length>1?ws:[G.n],fnt=s=>(G.f||FD).replace('{s}',s);
   let tsz=50,lw;const maxW=270,zone=112;
