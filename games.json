@@ -1,77 +1,81 @@
 [
- {
-  "pasta": "bare-knuckle",
-  "nome": "Bare Knuckle",
-  "cor": "#d4382c",
-  "cor2": "#ece4d0",
-  "preview": "brawl",
-  "logo": "logo.png",
-  "imagem": "capa.jpg"
- },
- {
-  "pasta": "rei-da-pradaria",
-  "nome": "Rei da Pradaria",
-  "cor": "#e8b04a",
-  "cor2": "#ece4d0",
-  "preview": "space",
-  "fonte": "Press Start 2P"
- },
- {
-  "pasta": "junimo-kart",
-  "nome": "Junimo Kart",
-  "cor": "#7be05a",
-  "cor2": "#ece4d0",
-  "preview": "race",
-  "fonte": "Press Start 2P"
- },
- {
-  "pasta": "bad-ice-cream",
-  "nome": "Bad Ice-Cream",
-  "cor": "#ff7ad0",
-  "cor2": "#ece4d0",
-  "preview": "maze",
-  "fonte": "Press Start 2P"
- },
- {
-  "pasta": "brotato",
-  "nome": "Brotato",
-  "cor": "#c98a4a",
-  "cor2": "#ece4d0",
-  "preview": "generic",
-  "fonte": "Press Start 2P"
- },
- {
-  "pasta": "altos-odyssey",
-  "nome": "Alto's Odyssey",
-  "cor": "#ffb36b",
-  "cor2": "#ece4d0",
-  "preview": "run",
-  "fonte": "Press Start 2P"
- },
- {
-  "pasta": "crossy-road",
-  "nome": "Crossy Road",
-  "cor": "#ffd23a",
-  "cor2": "#ece4d0",
-  "preview": "run",
-  "fonte": "Press Start 2P"
- },
- {
-  "pasta": "build-up-tower",
-  "nome": "Build Up Tower",
-  "cor": "#4de3ff",
-  "cor2": "#ece4d0",
-  "preview": "block",
-  "fonte": "Press Start 2P"
- },
- {
-  "pasta": "minhoca",
-  "nome": "Self Trap",
-  "cor": "#7be05a",
-  "cor2": "#b04be0",
-  "preview": "snake",
-  "fonte": "Press Start 2P",
-  "logo": "logo.png",
-  "logoEscala": 0.9
- }
+  {
+    "pasta": "bare-knuckle",
+    "nome": "Bare Knuckle",
+    "cor": "#d4382c",
+    "cor2": "#ece4d0",
+    "preview": "brawl",
+    "logo": "logo.png",
+    "imagem": "capa.jpg"
+  },
+  {
+    "pasta": "rei-da-pradaria",
+    "nome": "Six-Shooter",
+    "cor": "#e8742a",
+    "cor2": "#ece4d0",
+    "preview": "space",
+    "fonte": "Press Start 2P",
+    "logo": "logo.png",
+    "imagem": "capa.jpg"
+  },
+  {
+    "pasta": "junimo-kart",
+    "nome": "Off Track",
+    "cor": "#b04be0",
+    "cor2": "#ece4d0",
+    "preview": "race",
+    "fonte": "Press Start 2P",
+    "logo": "logo.png",
+    "imagem": "capa.jpg"
+  },
+  {
+    "pasta": "bad-ice-cream",
+    "nome": "Bad Ice-Cream",
+    "cor": "#ff7ad0",
+    "cor2": "#ece4d0",
+    "preview": "maze",
+    "fonte": "Press Start 2P"
+  },
+  {
+    "pasta": "brotato",
+    "nome": "Brotato",
+    "cor": "#c98a4a",
+    "cor2": "#ece4d0",
+    "preview": "generic",
+    "fonte": "Press Start 2P"
+  },
+  {
+    "pasta": "altos-odyssey",
+    "nome": "Alto's Odyssey",
+    "cor": "#ffb36b",
+    "cor2": "#ece4d0",
+    "preview": "run",
+    "fonte": "Press Start 2P"
+  },
+  {
+    "pasta": "crossy-road",
+    "nome": "Crossy Road",
+    "cor": "#ffd23a",
+    "cor2": "#ece4d0",
+    "preview": "run",
+    "fonte": "Press Start 2P"
+  },
+  {
+    "pasta": "build-up-tower",
+    "nome": "Build Up Tower",
+    "cor": "#4de3ff",
+    "cor2": "#ece4d0",
+    "preview": "block",
+    "fonte": "Press Start 2P"
+  },
+  {
+    "pasta": "minhoca",
+    "nome": "Self Trap",
+    "cor": "#7be05a",
+    "cor2": "#b04be0",
+    "preview": "snake",
+    "fonte": "Press Start 2P",
+    "logo": "logo.png",
+    "logoEscala": 0.9
+  }
 ]
