@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script>(()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;window.__flAC=[];const N=function(...a){const c=new A(...a);window.__flAC.push(c);return c};N.prototype=A.prototype;window.AudioContext=N;window.webkitAudioContext=N})()</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>OFF TRACK // Minecart Arcade</title>
@@ -1542,23 +1544,26 @@ window.onload = function () {
 const raf=window.requestAnimationFrame.bind(window);let paused=false,held=[];
 window.requestAnimationFrame=cb=>raf(t=>{if(paused)held.push(cb);else cb(t)});
 const P=document.getElementById('fl-pause'),C=document.getElementById('fl-c'),X=document.getElementById('fl-x');let pm=0;
-const setP=v=>{paused=v;P.classList.toggle('on',v);if(!v){const h=held;held=[];h.forEach(c=>raf(c))}};
+const setP=v=>{paused=v;(window.__flAC||[]).forEach(c=>{try{v?c.suspend():c.resume()}catch(_){}});P.classList.toggle('on',v);if(!v){const h=held;held=[];h.forEach(c=>raf(c))}};
 const draw=()=>{C.classList.toggle('s',!pm);X.classList.toggle('s',!!pm)};
 const back=()=>{try{(window.top||window).location.href='../../index.html'}catch(e){location.href='../../index.html'}};
 const exit=()=>{send({fliperama:'sair'});if(par)setTimeout(back,900);else back()};
-const btns=()=>[...document.querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length&&!b.closest('#mobile-controls'));
+const btns=()=>[...document.querySelectorAll('.overlay.active button')].filter(b=>!b.disabled&&b.getClientRects().length);
 const OK=k=>k==='enter'||k===' '||k==='j';
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!e.repeat)send({fliperama:'tecla',k,d:1});
+window.__flAct=()=>{const o={};['j','k','u','i','l','q','e','n','m','shift','control','alt'].forEach(a=>o[a]=[' ','Space']);return o};
+const sk=(t,m)=>document.body.dispatchEvent(new KeyboardEvent(t,{key:m[0],code:m[1],bubbles:true}));
+addEventListener('keydown',e=>{if(!e.isTrusted)return;const k=e.key.toLowerCase();if(!e.repeat)send({fliperama:'tecla',k,d:1});
  if(k==='escape'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){pm=0;draw();setP(!paused)}return}
  if(paused){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){if(k==='w'||k==='s'||k==='arrowup'||k==='arrowdown'){pm^=1;draw()}else if(OK(k)){if(pm)exit();else setP(false)}}return}
  const b=btns();
  if(b.length&&(OK(k)||k==='w'||k==='a'||k==='s'||k==='d'||k.startsWith('arrow'))){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;const i=b.findIndex(x=>x.classList.contains('fl-sel'));if(OK(k)){(b[i]||b[0]).click();return}
   const d=(k==='s'||k==='d'||k==='arrowdown'||k==='arrowright')?1:-1;b.forEach(x=>x.classList.remove('fl-sel'));b[(i+d+b.length)%b.length].classList.add('fl-sel');return}
+ const mp=window.__fl_map&&window.__fl_map[k];if(mp){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)sk('keydown',mp);return}
  if(window.__fl_key)window.__fl_key(k,1);if(k.startsWith('arrow')||k===' ')e.preventDefault()},true);
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();send({fliperama:'tecla',k,d:0});if(window.__fl_key)window.__fl_key(k,0)},true);
+addEventListener('keyup',e=>{if(!e.isTrusted)return;const k=e.key.toLowerCase();send({fliperama:'tecla',k,d:0});const mp=window.__fl_map&&window.__fl_map[k];if(mp){e.stopImmediatePropagation();sk('keyup',mp);return}if(window.__fl_key)window.__fl_key(k,0)},true);
 addEventListener('blur',()=>send({fliperama:'tecla',k:'*',d:0}));
 setInterval(()=>{const b=btns();document.querySelectorAll('.fl-sel').forEach(x=>{if(!b.includes(x))x.classList.remove('fl-sel')});if(b.length&&!b.some(x=>x.classList.contains('fl-sel')))b[0].classList.add('fl-sel')},150);
-
+window.__fl_map=__flAct();
 })();
 </script>
 </body>
