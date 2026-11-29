@@ -1,7 +1,9 @@
 {
-  "nome": "Junimo Kart",
-  "cor": "#7be05a",
+  "nome": "Off Track",
+  "cor": "#b04be0",
   "cor2": "#ece4d0",
   "preview": "race",
-  "fonte": "Press Start 2P"
+  "fonte": "Press Start 2P",
+  "logo": "logo.png",
+  "imagem": "capa.jpg"
 }
