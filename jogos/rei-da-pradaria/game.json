@@ -1,7 +1,9 @@
 {
-  "nome": "Rei da Pradaria",
-  "cor": "#e8b04a",
+  "nome": "Six-Shooter",
+  "cor": "#e8742a",
   "cor2": "#ece4d0",
   "preview": "space",
-  "fonte": "Press Start 2P"
+  "fonte": "Press Start 2P",
+  "logo": "logo.png",
+  "imagem": "capa.jpg"
 }
