@@ -1,58 +1,1461 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alto's Odyssey</title><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden;display:grid;place-items:center}canvas{image-rendering:pixelated;background:#111}</style></head><body><canvas id="c"></canvas><script>
-/* ===== base comum dos jogos do fliperama: tela 640x370, teclado (WASD + I J K L / setas), pausa, SAIR e avisos ao fliperama ===== */
-const cv=document.getElementById('c'),g=cv.getContext('2d'),W=640,H=370;cv.width=W;cv.height=H;
-const fit=()=>{const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'};addEventListener('resize',fit);fit();
-const K={},par=parent!==window,F="'Press Start 2P',monospace";let S='title',T=0,sc=0,pm=0,HI=0,OM='',AC;
-const fp=(k,d)=>{if(par)try{parent.postMessage({fliperama:'tecla',k,d},'*')}catch(_){}};
-const rc=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
-const tx=(s,x,y,z,c,a)=>{g.font=z+'px '+F;g.textAlign=a||'left';g.textBaseline='middle';g.fillStyle='#000';g.fillText(s,x+1,y+1);g.fillStyle=c||'#fff';g.fillText(s,x,y)};
-const bp=(f,d,v,t)=>{try{AC=AC||new AudioContext();const o=AC.createOscillator(),n=AC.createGain(),a=AC.currentTime;o.type=t||'square';o.frequency.value=f;n.gain.setValueAtTime(v||.04,a);n.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(n);n.connect(AC.destination);o.start(a);o.stop(a+d)}catch(e){}};
-const mv=()=>[(K.d||0)-(K.a||0),(K.s||0)-(K.w||0)],aim=()=>[(K.l||K.arrowright||0)-(K.j||K.arrowleft||0),(K.k||K.arrowdown||0)-(K.i||K.arrowup||0)],rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const back=()=>{try{(window.top||window).location.href='../../index.html'}catch(e){location.href='../../index.html'}};
-const sair=()=>{if(par){try{parent.postMessage({fliperama:'sair'},'*')}catch(e){}setTimeout(back,900)}else back()};
-function over(m){OM=m||'FIM DE JOGO';S='over';if(sc>HI){HI=sc;try{localStorage.setItem('hi:'+G.id,HI)}catch(e){}}bp(150,.5,.07,'sawtooth')}
-const OK=k=>k==='enter'||k===' '||k==='j';
-function kd(k){
- if(S==='title'){if(OK(k)){S='play';G.init();bp(660,.1)}else if(k==='escape')sair()}
- else if(S==='play'){if(k==='escape'||k==='p'){S='pause';pm=0}else if(G.key)G.key(k)}
- else if(S==='pause'){if(k==='w'||k==='s'||k==='arrowup'||k==='arrowdown')pm^=1;else if(OK(k)){if(pm)sair();else S='play'}else if(k==='escape')S='play'}
- else if(S==='over'){if(OK(k)){S='play';G.init();bp(660,.1)}else if(k==='escape')sair()}}
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!e.repeat){K[k]=1;fp(k,1);kd(k)}if(k.startsWith('arrow')||k===' ')e.preventDefault()});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();K[k]=0;fp(k,0)});addEventListener('blur',()=>{for(const k in K)K[k]=0;fp('*',0)});
-let L=0;function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-L)/1e3||0);L=n;T+=dt;g.imageSmoothingEnabled=false;
- if(S==='play')G.update(dt);G.draw();
- if(S!=='play'){rc(0,0,W,H,'rgba(0,0,0,.66)');const b=Math.floor(T*2)%2;
-  if(S==='title'){tx(G.title,W/2,100,G.title.length>12?24:30,G.col,'center');G.sub.forEach((s,i)=>tx(s,W/2,160+i*18,9,'#cfd6e6','center'));if(b)tx('APERTE J OU ENTER',W/2,250,12,'#fff','center');tx('ESC: SAIR',W/2,330,8,'#8793b8','center');if(HI)tx('RECORDE '+HI,W/2,290,9,'#ffd23a','center')}
-  else if(S==='pause'){tx('PAUSA',W/2,120,24,'#fff','center');['CONTINUAR','SAIR'].forEach((s,i)=>tx((pm===i?'> ':'')+s,W/2,190+i*34,14,pm===i?'#ffd23a':'#8793b8','center'))}
-  else{tx(OM,W/2,110,24,G.col,'center');tx('PONTOS '+sc,W/2,170,14,'#fff','center');tx('RECORDE '+HI,W/2,200,10,'#ffd23a','center');if(b)tx('J: JOGAR DE NOVO',W/2,260,11,'#fff','center');tx('ESC: SAIR',W/2,300,9,'#8793b8','center')}}}
-const GX=150,hh=x=>255+Math.sin(x*.004)*48+Math.sin(x*.011)*20+Math.sin(x*.0023)*38,TP=Math.PI*2;
-const G={id:'alto',title:"ALTO'S ODYSSEY",col:'#ffb36b',sub:['J OU ESPACO: PULAR','SEGURE NO AR: DAR PIRUETA','POUSE ALINHADO COM A DESCIDA'],
-init(){sc=0;this.d=0;this.y=hh(0);this.vy=0;this.air=0;this.rot=0;this.spin=0;this.o=[];this.nx=800;this.coins=0;this.bn=0;this.fl=0;this.msg=0},
-sl(){return Math.atan2(hh(this.d+8)-hh(this.d-8),16)},
-gap(x){return this.o.some(o=>o.t==='gap'&&x>o.x&&x<o.x+o.w)},
-key(k){if((k==='j'||k===' ')&&!this.air){this.air=1;this.vy=-270;this.spin=0;bp(700,.12,.04)}},
-land(){const g=hh(this.d);let df=((this.rot-this.sl())%TP+TP)%TP;if(df>Math.PI)df-=TP;
- if(this.gap(this.d)){over('CAIU NO ABISMO');return}
- if(Math.abs(df)>.85){over('CAIU DE CABECA');return}
- const f=Math.floor(this.spin/TP);if(f){this.bn+=f*50;this.msg=1.2;this.fl=f;bp(1100,.2,.05)}this.air=0;this.y=g},
-update(dt){const sl=this.sl();let v=clamp(190+Math.min(130,this.d/80)+(this.air?0:sl*110),150,430);this.d+=v*dt;this.msg-=dt;
- if(!this.air){this.y=hh(this.d);this.rot=sl;if(this.gap(this.d)){over('CAIU NO ABISMO');return}}
- else{this.vy+=720*dt;this.y+=this.vy*dt;if(K.j||K[' ']){this.rot-=7*dt;this.spin+=7*dt}if(this.y>=hh(this.d)&&this.vy>0){this.land();if(S!=='play')return}}
- while(this.nx<this.d+900){const r=Math.random();this.o.push(r<.3?{x:this.nx,t:'gap',w:80}:r<.6?{x:this.nx,t:'rock'}:{x:this.nx,t:'coin',h:rnd(26,90)});if(Math.random()<.5)this.o.push({x:this.nx+rnd(40,90),t:'coin',h:rnd(26,60)});this.nx+=rnd(240,420)}
- for(const o of this.o){if(o.done)continue;const dx=o.x-this.d;
-  if(o.t==='rock'&&Math.abs(dx)<12&&this.y>hh(o.x)-14){over('BATEU NA PEDRA');return}
-  if(o.t==='coin'&&Math.abs(dx)<14&&Math.abs((this.y-14)-(hh(o.x)-o.h))<20){o.done=1;this.coins++;bp(980,.08,.04)}}
- this.o=this.o.filter(o=>o.x>this.d-200);sc=Math.floor(this.d/10)+this.coins*10+this.bn},
-draw(){const gr=['#2b2350','#5a3a7a','#a8527a','#e8855a','#ffb36b'];gr.forEach((c,i)=>rc(0,i*50,W,50,c));rc(430,150,44,44,'#fff1c8');rc(436,156,32,32,'#ffe08a');
- for(let x=0;x<W;x+=4){const m=170+Math.sin((x+this.d*.12)*.012)*40+Math.sin((x+this.d*.12)*.03)*14;rc(x,m,4,H,'#5b4a8a')}
- for(let x=0;x<W;x+=4){const m=205+Math.sin((x+this.d*.3)*.009)*26;rc(x,m,4,H,'#7a6aa8')}
- for(let i=0;i<W/4;i++){const wx=this.d+i*4-GX;if(this.gap(wx))continue;const y=hh(wx);rc(i*4,y,4,H-y,'#cfe0f2');rc(i*4,y,4,3,'#fff');rc(i*4,y+3,4,10,'#eef6ff')}
- for(const o of this.o){const sx=GX+o.x-this.d;if(sx<-30||sx>W+30||o.done)continue;
-  if(o.t==='rock'){const y=hh(o.x);rc(sx-9,y-13,18,13,'#5c5470');rc(sx-5,y-17,10,5,'#78708c')}
-  else if(o.t==='coin'){const y=hh(o.x)-o.h;rc(sx-7,y-7,14,14,'#ffd23a');rc(sx-4,y-4,8,8,'#fff1a0')}}
- g.save();g.translate(GX,this.y);g.rotate(this.rot);rc(-15,-3,30,4,'#6b3a1a');rc(-3,-21,7,16,'#d93829');rc(-3,-28,7,7,'#f1c27d');rc(-7,-24,6,3,'#ffd23a');rc(-5,-31,11,4,'#222');g.restore();
- tx('PONTOS '+sc,16,18,9,'#fff');tx('LLAMAS '+this.coins,16,36,8,'#ffd23a');if(this.msg>0)tx('PIRUETA x'+this.fl+'!',W/2,80,14,'#fff','center')}};
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script>(()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;window.__flAC=[];const N=function(...a){const c=new A(...a);window.__flAC.push(c);return c};N.prototype=A.prototype;window.AudioContext=N;window.webkitAudioContext=N})()</script>
 
-try{HI=+localStorage.getItem('hi:'+G.id)||0}catch(e){}try{document.fonts.load("10px 'Press Start 2P'")}catch(e){}
-G.init();requestAnimationFrame(loop);
-</script></body></html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DUNE DRIFT // Endless Sandboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Rajdhani:wght@500;700&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body {
+    background: #140c1c;
+    color: #fef3c7;
+    font-family: 'Rajdhani', sans-serif;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    touch-action: none;
+  }
+
+  /* HUD Minimalista Atmosférico */
+  #hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 18px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .hud-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .hud-right {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .hud-label {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(254, 243, 199, 0.7);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+
+  .hud-value {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 800;
+    color: #fffbeb;
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
+    line-height: 1.1;
+  }
+
+  #combo-pill {
+    margin-top: 6px;
+    background: rgba(245, 158, 11, 0.22);
+    border: 1px solid rgba(251, 191, 36, 0.6);
+    backdrop-filter: blur(4px);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fde047;
+    letter-spacing: 1px;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  #combo-pill.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #boost-indicator {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #fde047;
+    text-shadow: 0 0 12px rgba(251, 191, 36, 0.9);
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  #boost-indicator.active {
+    opacity: 1;
+  }
+
+  /* Overlays */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(24, 14, 38, 0.72) 0%, rgba(10, 6, 18, 0.92) 100%);
+    backdrop-filter: blur(6px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 25;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .overlay.active {
+    display: flex;
+  }
+
+  .main-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(32px, 6vw, 64px);
+    font-weight: 800;
+    letter-spacing: 6px;
+    color: #fef3c7;
+    text-shadow: 0 4px 28px rgba(245, 158, 11, 0.55);
+    margin-bottom: 10px;
+  }
+
+  .sub-title {
+    font-size: clamp(15px, 2vw, 20px);
+    color: #fcd34d;
+    letter-spacing: 2px;
+    max-width: 580px;
+    line-height: 1.5;
+    margin-bottom: 28px;
+  }
+
+  .tips-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 32px;
+  }
+
+  .tip-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(254, 243, 199, 0.22);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 14px;
+    color: #e2e8f0;
+    max-width: 210px;
+  }
+
+  .tip-card b {
+    display: block;
+    color: #fbbf24;
+    font-size: 15px;
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+  }
+
+  .btn {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    padding: 16px 36px;
+    border: 2px solid #fbbf24;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(217, 119, 6, 0.15));
+    color: #fffbeb;
+    border-radius: 40px;
+    cursor: pointer;
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.35);
+    transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+  }
+
+  .btn:hover {
+    background: #fbbf24;
+    color: #140c1c;
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 0 32px rgba(251, 191, 36, 0.65);
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .stats-box {
+    display: flex;
+    gap: 28px;
+    margin-bottom: 28px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(254, 243, 199, 0.18);
+    padding: 16px 28px;
+    border-radius: 12px;
+  }
+
+  .stat-item span {
+    display: block;
+    font-size: 12px;
+    color: #cbd5e1;
+    letter-spacing: 1.5px;
+  }
+
+  .stat-item strong {
+    font-family: 'Cinzel', serif;
+    font-size: 26px;
+    color: #fde047;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-col">
+    <div class="hud-label">Distância</div>
+    <div class="hud-value" id="dist-ui">0m</div>
+    <div id="combo-pill">COMBO x1</div>
+  </div>
+  <div class="hud-col hud-right">
+    <div class="hud-label">Pontuação</div>
+    <div class="hud-value" id="score-ui">0</div>
+    <div class="hud-label" id="best-ui" style="margin-top:4px;">RECORDE: 0</div>
+  </div>
+</div>
+
+<div id="boost-indicator">✦ AURA SOLAR ATIVA • QUEBRE ROCHAS ✦</div>
+
+<!-- Tela Inicial -->
+<div id="start-screen" class="overlay active">
+  <div class="main-title">DUNE DRIFT</div>
+  <div class="sub-title">Deslize pelas dunas infinitas ao entardecer, execute manobras aéreas e atravesse ruínas antigas.</div>
+  <div class="tips-row">
+    <div class="tip-card"><b>SALTAR & GIRAR</b>Toque para saltar. Segure no ar para girar e completar um Backflip</div>
+    <div class="tip-card"><b>AURA DE IMPULSO</b>Aterrisse alinhado após um Backflip ou Grind para quebrar rochas</div>
+    <div class="tip-card"><b>AQUEDUTOS & BALÕES</b>Deslize nas cordas suspensas e quique nos balões sobre os abismos</div>
+  </div>
+  <button class="btn" id="btn-start">INICIAR TRAVESSIA</button>
+</div>
+
+<!-- Tela de Game Over -->
+<div id="gameover-screen" class="overlay">
+  <div class="main-title" style="font-size: clamp(26px, 4.5vw, 48px); color: #fda4af;">TRAVESSIA INTERROMPIDA</div>
+  <div class="sub-title" id="crash-reason">Você tropeçou em uma rocha do deserto</div>
+  <div class="stats-box">
+    <div class="stat-item"><span>DISTÂNCIA</span><strong id="final-dist">0m</strong></div>
+    <div class="stat-item"><span>PONTUAÇÃO</span><strong id="final-score">0</strong></div>
+    <div class="stat-item"><span>RECORDE</span><strong id="final-best">0</strong></div>
+  </div>
+  <button class="btn" id="btn-retry">DESCER NOVAMENTE</button>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// --- ÁUDIO SINTETIZADO (WEB AUDIO API) ---
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+let sandGain = null;
+let sandFilter = null;
+
+function initAudio() {
+  try {
+    if (!audioCtx) {
+      audioCtx = new AudioCtx();
+      // Ruído branco filtrado para deslize na areia e vento suave
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = Math.random() * 2 - 1;
+      }
+
+      const whiteNoise = audioCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      whiteNoise.loop = true;
+
+      sandFilter = audioCtx.createBiquadFilter();
+      sandFilter.type = 'bandpass';
+      sandFilter.frequency.value = 600;
+      sandFilter.Q.value = 1.2;
+
+      sandGain = audioCtx.createGain();
+      sandGain.gain.value = 0;
+
+      whiteNoise.connect(sandFilter);
+      sandFilter.connect(sandGain);
+      sandGain.connect(audioCtx.destination);
+      whiteNoise.start(0);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+
+function updateSandSound(grounded, grinding, speed) {
+  if (!audioCtx || !sandGain) return;
+  const now = audioCtx.currentTime;
+  if (state !== 'PLAYING') {
+    sandGain.gain.setTargetAtTime(0, now, 0.05);
+    return;
+  }
+  const speedRatio = Math.min(1.6, speed / 520);
+  if (grinding) {
+    sandFilter.frequency.setTargetAtTime(1650 * speedRatio, now, 0.04);
+    sandGain.gain.setTargetAtTime(0.055, now, 0.04);
+  } else if (grounded) {
+    sandFilter.frequency.setTargetAtTime(520 * speedRatio, now, 0.05);
+    sandGain.gain.setTargetAtTime(0.032 * speedRatio, now, 0.05);
+  } else {
+    // Vento sutil no ar
+    sandFilter.frequency.setTargetAtTime(280, now, 0.08);
+    sandGain.gain.setTargetAtTime(0.012, now, 0.08);
+  }
+}
+
+function playSfx(type, pitch = 1) {
+  try {
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+
+    if (type === 'jump') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(440, now + 0.16);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    } else if (type === 'chime') {
+      osc.type = 'sine';
+      const freq = 523.25 * Math.pow(1.06, Math.min(14, pitch));
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.25);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.start(now);
+      osc.stop(now + 0.28);
+    } else if (type === 'trick') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.07);
+      osc.frequency.setValueAtTime(880, now + 0.14);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+      osc.start(now);
+      osc.stop(now + 0.32);
+    } else if (type === 'bounce') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(620, now + 0.22);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    } else if (type === 'smash') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    } else if (type === 'crash') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(120, now);
+      osc.frequency.linearRampToValueAtTime(30, now + 0.4);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      osc.start(now);
+      osc.stop(now + 0.4);
+    }
+  } catch (e) {}
+}
+
+// --- CICLO ATMOSFÉRICO (PÔR DO SOL -> CREPÚSCULO -> NOITE -> ALVORADA) ---
+const SKY_PALETTES = [
+  { top: '#1e1b4b', mid: '#9d174d', bot: '#f59e0b', sun: '#fef08a', duneFar: '#701a75', duneMid: '#4c0519', sandTop: '#fb923c', sandBot: '#431407', stars: 0.1 }, // Golden Hour
+  { top: '#0f172a', mid: '#581c87', bot: '#e11d48', sun: '#fda4af', duneFar: '#3b0764', duneMid: '#2e1065', sandTop: '#f43f5e', sandBot: '#1e1b4b', stars: 0.35 }, // Crimson Dusk
+  { top: '#040714', mid: '#0f172a', bot: '#1e3a8a', sun: '#e0f2fe', duneFar: '#0f172a', duneMid: '#090d1f', sandTop: '#38bdf8', sandBot: '#060918', stars: 0.95 }, // Starry Night
+  { top: '#1e1b4b', mid: '#be185d', bot: '#fde047', sun: '#ffffff', duneFar: '#4c1d95', duneMid: '#311042', sandTop: '#fcd34d', sandBot: '#271033', stars: 0.25 }  // Dawn
+];
+
+function lerpHex(a, b, t) {
+  const ah = parseInt(a.replace('#', ''), 16);
+  const bh = parseInt(b.replace('#', ''), 16);
+  const ar = (ah >> 16) & 255, ag = (ah >> 8) & 255, ab = ah & 255;
+  const br = (bh >> 16) & 255, bg = (bh >> 8) & 255, bb = bh & 255;
+  const rr = Math.round(ar + (br - ar) * t);
+  const rg = Math.round(ag + (bg - ag) * t);
+  const rb = Math.round(ab + (bb - ab) * t);
+  return `rgb(${rr},${rg},${rb})`;
+}
+
+// --- ESTADO E FÍSICA DO JOGO ---
+let state = 'MENU';
+let bestScore = Number(localStorage.getItem('dune_drift_best') || 0);
+let cycleTime = 0;
+
+let player = {};
+let camera = { x: 0, y: 0, zoom: 1, shake: 0 };
+let chasms = [];
+let grindRopes = [];
+let rocks = [];
+let pots = [];
+let orbs = [];
+let balloons = [];
+let arches = [];
+let particles = [];
+let callouts = [];
+let windLines = [];
+let stars = [];
+
+let generatedUntilX = 0;
+let startX = 200;
+
+// Estrelas fixas no céu
+for (let i = 0; i < 85; i++) {
+  stars.push({
+    x: Math.random(),
+    y: Math.random() * 0.55,
+    r: 0.8 + Math.random() * 1.8,
+    twinkle: Math.random() * Math.PI * 2
+  });
+}
+
+// --- TERRENO PROCEDURAL CONTÍNUO ---
+function getRawTerrainY(x) {
+  // Descida gradual infinita + dunas suaves de múltiplas frequências
+  const slope = x * 0.145;
+  const d1 = Math.sin(x * 0.0016) * 145;
+  const d2 = Math.sin(x * 0.0041 + 1.2) * 55;
+  const d3 = Math.cos(x * 0.0095) * 16;
+  return 340 + slope + d1 + d2 + d3;
+}
+
+function getChasmAt(x) {
+  for (const ch of chasms) {
+    if (x > ch.x1 && x < ch.x2) return ch;
+  }
+  return null;
+}
+
+function getTerrainInfo(x) {
+  const chasm = getChasmAt(x);
+  if (chasm) {
+    return { y: null, angle: 0, chasm };
+  }
+  const y1 = getRawTerrainY(x - 3);
+  const y2 = getRawTerrainY(x + 3);
+  const y = (y1 + y2) * 0.5;
+  const angle = Math.atan2(y2 - y1, 6);
+  return { y, angle, chasm: null };
+}
+
+// --- CONTROLES ---
+let holdInput = false;
+
+function handlePress() {
+  initAudio();
+  if (state !== 'PLAYING') return;
+  holdInput = true;
+  if (player.grounded || player.grinding || player.coyote > 0) {
+    jump();
+  }
+}
+
+function handleRelease() {
+  holdInput = false;
+  if (state === 'PLAYING' && !player.grounded && !player.grinding && player.vy < -220 && !player.bounced) {
+    player.vy *= 0.62;
+  }
+}
+
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') {
+    e.preventDefault();
+    if (!e.repeat) handlePress();
+  }
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space' || e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') {
+    handleRelease();
+  }
+});
+
+canvas.addEventListener('mousedown', e => { if (e.button === 0) handlePress(); });
+window.addEventListener('mouseup', e => { if (e.button === 0) handleRelease(); });
+canvas.addEventListener('touchstart', e => { e.preventDefault(); handlePress(); }, { passive: false });
+canvas.addEventListener('touchend', e => { e.preventDefault(); handleRelease(); }, { passive: false });
+
+// --- INICIALIZAÇÃO E GERAÇÃO DE ELEMENTOS ---
+function startGame() {
+  initAudio();
+  document.querySelectorAll('.overlay').forEach(o => o.classList.remove('active'));
+
+  const sy = getRawTerrainY(startX);
+  player = {
+    x: startX,
+    y: sy,
+    vx: 440,
+    vy: 0,
+    angle: 0,
+    grounded: true,
+    grinding: false,
+    currentRope: null,
+    coyote: 0,
+    bounced: false,
+    flipAngleAccum: 0,
+    flipsCompleted: 0,
+    boostTimer: 0,
+    combo: 1,
+    comboTimer: 0,
+    score: 0,
+    scarf: [],
+    leaptChasm: null
+  };
+
+  for (let i = 0; i < 14; i++) {
+    player.scarf.push({ x: player.x - i * 6, y: player.y - 24 });
+  }
+
+  chasms = [];
+  grindRopes = [];
+  rocks = [];
+  pots = [];
+  orbs = [];
+  balloons = [];
+  arches = [];
+  particles = [];
+  callouts = [];
+  windLines = [];
+
+  for (let i = 0; i < 18; i++) {
+    windLines.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      len: 40 + Math.random() * 90,
+      speed: 250 + Math.random() * 350,
+      alpha: 0.08 + Math.random() * 0.14
+    });
+  }
+
+  generatedUntilX = startX + 700;
+  generateWorldAhead(startX + 4200);
+
+  camera.x = player.x - canvas.width * 0.24;
+  camera.y = player.y - canvas.height * 0.56;
+  camera.zoom = 1;
+  camera.shake = 0;
+
+  state = 'PLAYING';
+  updateHUD();
+}
+
+function generateWorldAhead(targetX) {
+  while (generatedUntilX < targetX) {
+    const startChunkX = generatedUntilX;
+    const roll = Math.random();
+
+    if (roll < 0.24) {
+      // Abismo (Canyon Gap) com balão elástico opcional no meio
+      const width = 230 + Math.random() * 140;
+      const x1 = startChunkX + 120;
+      const x2 = x1 + width;
+      chasms.push({ x1, x2, cleared: false });
+
+      const y1 = getRawTerrainY(x1);
+      const y2 = getRawTerrainY(x2);
+
+      // Arco de Orbes Douradas guiando o salto sobre o abismo
+      for (let i = 0; i < 5; i++) {
+        const t = (i + 0.5) / 5;
+        const ox = x1 + width * t;
+        const oy = y1 + (y2 - y1) * t - Math.sin(t * Math.PI) * 125 - 35;
+        orbs.push({ x: ox, y: oy, collected: false, pulse: i * 0.5 });
+      }
+
+      if (Math.random() < 0.65) {
+        balloons.push({
+          x: (x1 + x2) * 0.5,
+          y: Math.max(y1, y2) - 45,
+          bob: Math.random() * 6,
+          popAnim: 0
+        });
+      }
+
+      generatedUntilX = x2 + 380;
+    } else if (roll < 0.52) {
+      // Aqueduto / Corda de Grind entre dois pilares de pedra
+      const len = 460 + Math.random() * 280;
+      const rx1 = startChunkX + 80;
+      const rx2 = rx1 + len;
+      const ry1 = getRawTerrainY(rx1) - 105;
+      const ry2 = getRawTerrainY(rx2) - 105;
+
+      grindRopes.push({ x1: rx1, y1: ry1, x2: rx2, y2: ry2, used: false });
+
+      for (let i = 1; i <= 5; i++) {
+        const t = i / 6;
+        orbs.push({
+          x: rx1 + len * t,
+          y: ry1 + (ry2 - ry1) * t - 26,
+          collected: false,
+          pulse: i * 0.4
+        });
+      }
+
+      generatedUntilX = rx2 + 340;
+    } else {
+      // Duna aberta com rochas, potes de terracota e arcos de pedra
+      const segLen = 620 + Math.random() * 320;
+      const midX = startChunkX + segLen * 0.45;
+      const midY = getRawTerrainY(midX);
+
+      if (Math.random() < 0.45) {
+        arches.push({ x: startChunkX + 180, y: getRawTerrainY(startChunkX + 180) });
+      }
+
+      if (Math.random() < 0.65) {
+        // Rocha no meio da duna
+        rocks.push({ x: midX, y: midY, r: 20, smashed: false });
+        // Orbes por cima da rocha
+        for (let i = -1; i <= 1; i++) {
+          orbs.push({
+            x: midX + i * 48,
+            y: getRawTerrainY(midX + i * 48) - 75 + Math.abs(i) * 14,
+            collected: false,
+            pulse: i
+          });
+        }
+      } else {
+        // Fileira de potes quebráveis na descida
+        for (let i = 0; i < 3; i++) {
+          const px = midX + i * 55;
+          pots.push({ x: px, y: getRawTerrainY(px), broken: false });
+        }
+      }
+
+      generatedUntilX = startChunkX + segLen;
+    }
+  }
+}
+
+// --- MECÂNICAS DE SALTO, MANOBRAS E EFEITOS ---
+function jump() {
+  const surfAngle = player.grinding
+    ? Math.atan2(player.currentRope.y2 - player.currentRope.y1, player.currentRope.x2 - player.currentRope.x1)
+    : player.angle;
+
+  const jumpPower = 540;
+  player.vy = -jumpPower * Math.cos(surfAngle * 0.45) + Math.min(0, Math.sin(surfAngle) * 180);
+  player.vx += 35;
+  player.grounded = false;
+  player.grinding = false;
+  player.currentRope = null;
+  player.coyote = 0;
+  player.bounced = false;
+  player.flipAngleAccum = 0;
+  player.flipsCompleted = 0;
+
+  playSfx('jump');
+  spawnParticles(player.x, player.y, '#fde68a', 10, -0.5);
+}
+
+function addScore(basePoints, label = null, color = '#fde047') {
+  const total = Math.round(basePoints * player.combo);
+  player.score += total;
+  if (label) {
+    callouts.push({
+      x: player.x,
+      y: player.y - 52,
+      text: `${label} +${total}`,
+      color,
+      life: 1.05
+    });
+  }
+  updateHUD();
+}
+
+function bumpCombo() {
+  player.combo++;
+  player.comboTimer = 3.2;
+  updateHUD();
+}
+
+function spawnParticles(x, y, color, count = 8, spreadBias = 0) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const spd = 60 + Math.random() * 190;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(a) * spd + spreadBias * 140,
+      vy: Math.sin(a) * spd - 40,
+      r: 2 + Math.random() * 3.5,
+      color,
+      life: 0.35 + Math.random() * 0.3
+    });
+  }
+}
+
+// --- LOOP PRINCIPAL ---
+let lastTime = performance.now();
+
+function loop(now) {
+  const dt = Math.min(0.04, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (state === 'PLAYING') {
+    update(dt);
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function update(dt) {
+  cycleTime += dt * 0.022;
+  if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 28);
+
+  generateWorldAhead(player.x + 3600);
+
+  // Temporizador do Combo e da Aura de Impulso
+  if (player.combo > 1) {
+    player.comboTimer -= dt;
+    if (player.comboTimer <= 0) {
+      player.combo = 1;
+      updateHUD();
+    }
+  }
+
+  const boostEl = document.getElementById('boost-indicator');
+  if (player.boostTimer > 0) {
+    player.boostTimer -= dt;
+    boostEl.classList.add('active');
+  } else {
+    boostEl.classList.remove('active');
+  }
+
+  // Velocidade base escala suavemente com a distância
+  const distMeters = Math.floor((player.x - startX) / 22);
+  const baseTargetVx = Math.min(760, 445 + distMeters * 0.14);
+  const maxVx = player.boostTimer > 0 ? baseTargetVx + 210 : baseTargetVx + 120;
+
+  // Física no Chão / Grind / Ar
+  if (player.grinding && player.currentRope) {
+    const rp = player.currentRope;
+    const ropeAngle = Math.atan2(rp.y2 - rp.y1, rp.x2 - rp.x1);
+    player.angle = ropeAngle;
+    player.vx = Math.min(maxVx, Math.max(baseTargetVx * 1.12, player.vx + Math.sin(ropeAngle) * 420 * dt));
+    player.x += player.vx * dt;
+
+    const t = (player.x - rp.x1) / (rp.x2 - rp.x1);
+    if (t >= 1) {
+      // Saiu da ponta da corda com impulso!
+      player.grinding = false;
+      player.currentRope = null;
+      player.vy = Math.sin(ropeAngle) * player.vx - 140;
+      player.boostTimer = Math.max(player.boostTimer, 2.4);
+      bumpCombo();
+      addScore(150, 'AQUEDUCT GRIND!', '#38bdf8');
+      playSfx('trick');
+      spawnParticles(player.x, player.y, '#38bdf8', 16, -0.4);
+    } else {
+      player.y = rp.y1 + (rp.y2 - rp.y1) * t;
+      if (Math.random() < 0.75) {
+        spawnParticles(player.x - 10, player.y, '#fde047', 1, -0.8);
+      }
+    }
+  } else if (player.grounded) {
+    player.coyote = 0.11;
+    const info = getTerrainInfo(player.x);
+
+    if (info.chasm) {
+      // Entrou em um abismo sem pular!
+      player.grounded = false;
+      player.vy = Math.sin(player.angle) * player.vx;
+      player.leaptChasm = info.chasm;
+    } else {
+      // Aceleração gravitacional ao descer dunas
+      const slopeAccel = Math.sin(info.angle) * 690;
+      player.vx += slopeAccel * dt;
+
+      if (player.boostTimer > 0) {
+        player.vx += (maxVx - player.vx) * Math.min(1, dt * 4);
+      } else {
+        player.vx += (baseTargetVx - player.vx) * Math.min(1, dt * 1.3);
+      }
+      player.vx = Math.max(330, Math.min(maxVx, player.vx));
+
+      player.x += player.vx * dt;
+      const nextInfo = getTerrainInfo(player.x);
+      if (nextInfo.chasm) {
+        player.grounded = false;
+        player.vy = Math.sin(info.angle) * player.vx;
+        player.leaptChasm = nextInfo.chasm;
+      } else {
+        player.y = nextInfo.y;
+        player.angle += (nextInfo.angle - player.angle) * Math.min(1, dt * 18);
+
+        // Poeira de areia na prancha
+        if (Math.random() < 0.65) {
+          spawnParticles(player.x - 14, player.y, '#fed7aa', 1, -0.9);
+        }
+      }
+    }
+  } else {
+    // No Ar
+    if (player.coyote > 0) player.coyote -= dt;
+
+    player.vy += 1280 * dt;
+    player.x += player.vx * dt;
+    player.y += player.vy * dt;
+
+    // Rotação de Backflip ao segurar o botão no ar
+    if (holdInput) {
+      const rotSpeed = 6.35; // rad/s (~1 volta por segundo)
+      player.angle -= rotSpeed * dt;
+      player.flipAngleAccum += rotSpeed * dt;
+
+      if (player.flipAngleAccum >= Math.PI * 1.82) {
+        player.flipAngleAccum -= Math.PI * 2;
+        player.flipsCompleted++;
+        playSfx('chime', player.flipsCompleted * 3);
+        spawnParticles(player.x, player.y - 16, '#fde047', 12, 0);
+      }
+    } else {
+      // Estabiliza levemente quando solta
+      const info = getTerrainInfo(player.x);
+      const targetA = info.chasm ? 0.1 : info.angle;
+      let diff = ((targetA - player.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      if (Math.abs(diff) < 0.45) {
+        player.angle += diff * Math.min(1, dt * 5);
+      }
+    }
+
+    // Verificar pouso em corda de aqueduto (Grind)
+    if (player.vy > 0) {
+      for (const rp of grindRopes) {
+        if (player.x >= rp.x1 && player.x <= rp.x2) {
+          const t = (player.x - rp.x1) / (rp.x2 - rp.x1);
+          const ry = rp.y1 + (rp.y2 - rp.y1) * t;
+          if (Math.abs(player.y - ry) < 22) {
+            // Verifica se não está de cabeça para baixo ao pegar a corda
+            const ropeA = Math.atan2(rp.y2 - rp.y1, rp.x2 - rp.x1);
+            const normDiff = Math.abs(((player.angle - ropeA + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+            if (normDiff < 1.15) {
+              player.grinding = true;
+              player.currentRope = rp;
+              player.y = ry;
+              player.vy = 0;
+              if (player.flipsCompleted > 0) {
+                addScore(100 * player.flipsCompleted, `${player.flipsCompleted}X FLIP TO GRIND!`, '#fde047');
+                bumpCombo();
+              }
+              player.flipsCompleted = 0;
+              player.flipAngleAccum = 0;
+              playSfx('chime', 4);
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    // Verificar pouso no terreno
+    const info = getTerrainInfo(player.x);
+    if (!info.chasm && player.vy >= 0 && player.y >= info.y) {
+      // Calcula diferença angular entre a prancha e a inclinação da duna
+      const angleDiff = Math.abs(((player.angle - info.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+
+      // Tolerância generosa de pouso (~66 graus) para fluidez
+      if (angleDiff > 1.15) {
+        crashPlayer('Você aterrissou de cabeça para baixo após a manobra!');
+        return;
+      }
+
+      player.y = info.y;
+      player.vy = 0;
+      player.grounded = true;
+      player.angle = info.angle;
+
+      // Recompensa se completou 1 ou mais Backflips
+      if (player.flipsCompleted > 0) {
+        const count = player.flipsCompleted;
+        player.vx = Math.min(maxVx + 90, player.vx + 135 * count);
+        player.boostTimer = 2.8 + count * 0.6;
+        camera.shake = 7;
+        bumpCombo();
+        const label = count === 1 ? 'BACKFLIP!' : count === 2 ? 'DOUBLE BACKFLIP!' : `${count}X BACKFLIP!`;
+        addScore(120 * count, label, '#fde047');
+        playSfx('trick');
+        spawnParticles(player.x, player.y, '#fbbf24', 22, -0.4);
+      } else {
+        spawnParticles(player.x, player.y, '#fed7aa', 8, -0.5);
+      }
+
+      // Recompensa se cruzou um abismo inteiro no ar!
+      if (player.leaptChasm && !player.leaptChasm.cleared && player.x >= player.leaptChasm.x2) {
+        player.leaptChasm.cleared = true;
+        bumpCombo();
+        addScore(150, 'SALTO NO ABISMO!', '#38bdf8');
+        playSfx('trick');
+      }
+      player.leaptChasm = null;
+      player.flipsCompleted = 0;
+      player.flipAngleAccum = 0;
+    }
+
+    // Queda fatal dentro do abismo
+    const rawGround = getRawTerrainY(player.x);
+    if (info.chasm && player.y > rawGround + 240) {
+      crashPlayer('Você caiu nas profundezas do cânion!');
+      return;
+    }
+  }
+
+  // Balões Elásticos nos Abismos
+  for (const b of balloons) {
+    b.bob += dt * 4;
+    if (b.popAnim > 0) b.popAnim = Math.max(0, b.popAnim - dt * 4);
+    if (Math.hypot(player.x - b.x, (player.y - 16) - b.y) < 42 && player.vy > -100) {
+      player.vy = -660;
+      player.grounded = false;
+      player.bounced = true;
+      player.flipAngleAccum = 0;
+      b.popAnim = 1;
+      bumpCombo();
+      addScore(80, 'IMPULSO DE BALÃO!', '#fb7185');
+      playSfx('bounce');
+      spawnParticles(b.x, b.y, '#fb7185', 16, 0);
+    }
+  }
+
+  // Coleta de Orbes Solares
+  for (const o of orbs) {
+    if (o.collected) continue;
+    o.pulse += dt * 5;
+    if (Math.hypot(player.x - o.x, (player.y - 18) - o.y) < 38) {
+      o.collected = true;
+      addScore(25);
+      playSfx('chime', player.combo);
+      spawnParticles(o.x, o.y, '#fde047', 10, 0);
+    }
+  }
+
+  // Potes de Terracota Quebráveis
+  for (const pt of pots) {
+    if (pt.broken) continue;
+    if (Math.hypot(player.x - pt.x, player.y - pt.y) < 34) {
+      pt.broken = true;
+      addScore(50, 'VASO ANTIGO', '#fb923c');
+      playSfx('smash');
+      spawnParticles(pt.x, pt.y - 10, '#ea580c', 14, -0.3);
+    }
+  }
+
+  // Rochas no Caminho
+  for (const rk of rocks) {
+    if (rk.smashed) continue;
+    if (Math.hypot(player.x - rk.x, player.y - rk.y) < 30) {
+      if (player.boostTimer > 0) {
+        // Esmaga a rocha com a Aura Solar!
+        rk.smashed = true;
+        camera.shake = 10;
+        bumpCombo();
+        addScore(100, 'ROCHA ESMAGADA!', '#fbbf24');
+        playSfx('smash');
+        spawnParticles(rk.x, rk.y - 10, '#94a3b8', 20, -0.2);
+      } else {
+        crashPlayer('Você bateu em uma rocha! Faça um Backflip para ganhar Aura Solar.');
+        return;
+      }
+    }
+  }
+
+  // Atualiza física do cachecol esvoaçante
+  const headX = player.x - Math.sin(player.angle) * 26;
+  const headY = player.y - Math.cos(player.angle) * 26;
+  player.scarf[0].x = headX;
+  player.scarf[0].y = headY;
+  for (let i = 1; i < player.scarf.length; i++) {
+    const prev = player.scarf[i - 1];
+    const curr = player.scarf[i];
+    const wave = Math.sin(performance.now() * 0.015 - i * 0.65) * 2.2;
+    curr.x += (prev.x - 7 - curr.x) * Math.min(1, dt * 28);
+    curr.y += (prev.y + wave - curr.y) * Math.min(1, dt * 24);
+  }
+
+  // Partículas, Textos e Vento
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 320 * dt;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  for (let i = callouts.length - 1; i >= 0; i--) {
+    const c = callouts[i];
+    c.y -= 48 * dt;
+    c.life -= dt;
+    if (c.life <= 0) callouts.splice(i, 1);
+  }
+
+  for (const w of windLines) {
+    w.x -= (w.speed + player.vx * 0.5) * dt;
+    if (w.x + w.len < 0) {
+      w.x = canvas.width + 50;
+      w.y = Math.random() * canvas.height;
+    }
+  }
+
+  // Câmera dinâmica (afasta o zoom levemente quando está alto no ar)
+  const terrainRef = getRawTerrainY(player.x);
+  const heightAboveSand = Math.max(0, terrainRef - player.y);
+  const targetZoom = Math.max(0.76, 1 - heightAboveSand * 0.00045);
+  camera.zoom += (targetZoom - camera.zoom) * Math.min(1, dt * 3.5);
+
+  const targetCamX = player.x - (canvas.width * 0.24) / camera.zoom;
+  const targetCamY = player.y - (canvas.height * 0.56) / camera.zoom;
+  camera.x = targetCamX;
+  camera.y += (targetCamY - camera.y) * Math.min(1, dt * 7);
+
+  updateSandSound(player.grounded, player.grinding, player.vx);
+  updateHUD();
+}
+
+function crashPlayer(reason) {
+  state = 'GAMEOVER';
+  holdInput = false;
+  camera.shake = 18;
+  playSfx('crash');
+  updateSandSound(false, false, 0);
+  spawnParticles(player.x, player.y - 16, '#fb7185', 28, 0);
+
+  const dist = Math.floor((player.x - startX) / 22);
+  if (player.score > bestScore) {
+    bestScore = player.score;
+    localStorage.setItem('dune_drift_best', bestScore);
+  }
+
+  document.getElementById('crash-reason').textContent = reason;
+  document.getElementById('final-dist').textContent = `${dist}m`;
+  document.getElementById('final-score').textContent = player.score;
+  document.getElementById('final-best').textContent = bestScore;
+  document.getElementById('gameover-screen').classList.add('active');
+}
+
+function updateHUD() {
+  const dist = Math.max(0, Math.floor((player.x - startX) / 22));
+  document.getElementById('dist-ui').textContent = `${dist}m`;
+  document.getElementById('score-ui').textContent = player.score;
+  document.getElementById('best-ui').textContent = `RECORDE: ${bestScore}`;
+
+  const comboEl = document.getElementById('combo-pill');
+  if (player.combo > 1) {
+    comboEl.textContent = `COMBO x${player.combo}`;
+    comboEl.classList.add('active');
+  } else {
+    comboEl.classList.remove('active');
+  }
+}
+
+// --- RENDERIZAÇÃO ATMOSFÉRICA ---
+function getCurrentSky() {
+  const idx = Math.floor(cycleTime) % SKY_PALETTES.length;
+  const next = (idx + 1) % SKY_PALETTES.length;
+  const t = cycleTime - Math.floor(cycleTime);
+  const a = SKY_PALETTES[idx];
+  const b = SKY_PALETTES[next];
+  return {
+    top: lerpHex(a.top, b.top, t),
+    mid: lerpHex(a.mid, b.mid, t),
+    bot: lerpHex(a.bot, b.bot, t),
+    sun: lerpHex(a.sun, b.sun, t),
+    duneFar: lerpHex(a.duneFar, b.duneFar, t),
+    duneMid: lerpHex(a.duneMid, b.duneMid, t),
+    sandTop: lerpHex(a.sandTop, b.sandTop, t),
+    sandBot: lerpHex(a.sandBot, b.sandBot, t),
+    stars: a.stars + (b.stars - a.stars) * t
+  };
+}
+
+function drawBackdrop(sky) {
+  // Gradiente do céu
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  skyGrad.addColorStop(0, sky.top);
+  skyGrad.addColorStop(0.55, sky.mid);
+  skyGrad.addColorStop(1, sky.bot);
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Estrelas cintilantes
+  if (sky.stars > 0.05) {
+    for (const st of stars) {
+      const alpha = sky.stars * (0.5 + 0.5 * Math.sin(performance.now() * 0.003 + st.twinkle));
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(st.x * canvas.width, st.y * canvas.height, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Sol / Lua gigante no horizonte com halo luminoso
+  const sunX = canvas.width * 0.72;
+  const sunY = canvas.height * 0.34;
+  const sunGlow = ctx.createRadialGradient(sunX, sunY, 15, sunX, sunY, 180);
+  sunGlow.addColorStop(0, sky.sun);
+  sunGlow.addColorStop(0.35, 'rgba(253, 224, 71, 0.25)');
+  sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+  ctx.fillStyle = sunGlow;
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, 180, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = sky.sun;
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, 44, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Camada de Dunas Distantes (Parallax 0.12)
+  ctx.fillStyle = sky.duneFar;
+  ctx.beginPath();
+  ctx.moveTo(0, canvas.height);
+  for (let sx = 0; sx <= canvas.width + 40; sx += 40) {
+    const wx = sx + camera.x * 0.12;
+    const dy = canvas.height * 0.56 + Math.sin(wx * 0.0022) * 65 + Math.cos(wx * 0.005) * 24;
+    ctx.lineTo(sx, dy);
+  }
+  ctx.lineTo(canvas.width, canvas.height);
+  ctx.closePath();
+  ctx.fill();
+
+  // Camada de Dunas Médias com Ruínas Distantes (Parallax 0.28)
+  ctx.fillStyle = sky.duneMid;
+  ctx.beginPath();
+  ctx.moveTo(0, canvas.height);
+  for (let sx = 0; sx <= canvas.width + 30; sx += 30) {
+    const wx = sx + camera.x * 0.28;
+    const dy = canvas.height * 0.68 + Math.sin(wx * 0.0034 + 2) * 55 + Math.sin(wx * 0.008) * 18;
+    ctx.lineTo(sx, dy);
+  }
+  ctx.lineTo(canvas.width, canvas.height);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function draw() {
+  const sky = getCurrentSky();
+  drawBackdrop(sky);
+
+  if (!player.x) return;
+
+  // Linhas de vento atmosférico
+  for (const w of windLines) {
+    ctx.strokeStyle = `rgba(255, 251, 235, ${w.alpha})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(w.x, w.y);
+    ctx.lineTo(w.x + w.len, w.y);
+    ctx.stroke();
+  }
+
+  ctx.save();
+  const sx = (Math.random() - 0.5) * camera.shake;
+  const sy = (Math.random() - 0.5) * camera.shake;
+  ctx.scale(camera.zoom, camera.zoom);
+  ctx.translate(-camera.x + sx, -camera.y + sy);
+
+  const viewLeft = camera.x - 120;
+  const viewRight = camera.x + canvas.width / camera.zoom + 160;
+
+  // Arcos de Pedra Antigos (Fundo)
+  for (const ar of arches) {
+    if (ar.x < viewLeft - 150 || ar.x > viewRight + 150) continue;
+    ctx.strokeStyle = sky.duneMid;
+    ctx.lineWidth = 18;
+    ctx.beginPath();
+    ctx.arc(ar.x, ar.y + 10, 88, Math.PI, 0);
+    ctx.stroke();
+  }
+
+  // Terreno de Dunas Contínuo (quebrando nos abismos)
+  const sandGrad = ctx.createLinearGradient(0, camera.y, 0, camera.y + canvas.height / camera.zoom);
+  sandGrad.addColorStop(0, sky.sandTop);
+  sandGrad.addColorStop(1, sky.sandBot);
+
+  let inSegment = false;
+  ctx.fillStyle = sandGrad;
+  ctx.beginPath();
+
+  const step = 14;
+  for (let x = Math.floor(viewLeft / step) * step; x <= viewRight; x += step) {
+    const ch = getChasmAt(x);
+    if (ch) {
+      if (inSegment) {
+        ctx.lineTo(x - step, camera.y + canvas.height / camera.zoom + 500);
+        ctx.closePath();
+        ctx.fill();
+        inSegment = false;
+      }
+    } else {
+      const y = getRawTerrainY(x);
+      if (!inSegment) {
+        ctx.beginPath();
+        ctx.moveTo(x, camera.y + canvas.height / camera.zoom + 500);
+        ctx.lineTo(x, y);
+        inSegment = true;
+      } else {
+        ctx.lineTo(x, y);
+      }
+    }
+  }
+  if (inSegment) {
+    ctx.lineTo(viewRight, camera.y + canvas.height / camera.zoom + 500);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Linha de brilho na crista da areia
+  ctx.strokeStyle = 'rgba(255, 251, 235, 0.45)';
+  ctx.lineWidth = 3;
+  inSegment = false;
+  for (let x = Math.floor(viewLeft / step) * step; x <= viewRight; x += step) {
+    const ch = getChasmAt(x);
+    if (ch) {
+      if (inSegment) { ctx.stroke(); inSegment = false; }
+    } else {
+      const y = getRawTerrainY(x);
+      if (!inSegment) { ctx.beginPath(); ctx.moveTo(x, y); inSegment = true; }
+      else { ctx.lineTo(x, y); }
+    }
+  }
+  if (inSegment) ctx.stroke();
+
+  // Cordas de Aquedutos Antigos e Pilares
+  for (const rp of grindRopes) {
+    if (rp.x2 < viewLeft || rp.x1 > viewRight) continue;
+    // Pilares de pedra
+    ctx.fillStyle = '#1e1b2e';
+    ctx.fillRect(rp.x1 - 10, rp.y1, 20, 420);
+    ctx.fillRect(rp.x2 - 10, rp.y2, 20, 420);
+
+    // Corda brilhante
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(rp.x1, rp.y1);
+    ctx.lineTo(rp.x2, rp.y2);
+    ctx.stroke();
+  }
+
+  // Balões Elásticos nos Abismos
+  for (const b of balloons) {
+    if (b.x < viewLeft || b.x > viewRight) continue;
+    const by = b.y + Math.sin(b.bob) * 6;
+    const r = 24 + b.popAnim * 8;
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(b.x, by + r); ctx.lineTo(b.x, by + r + 24); ctx.stroke();
+
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath(); ctx.arc(b.x, by, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fecdd3';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+
+  // Orbes Solares
+  for (const o of orbs) {
+    if (o.collected || o.x < viewLeft || o.x > viewRight) continue;
+    const r = 8 + Math.sin(o.pulse) * 2;
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.25)';
+    ctx.beginPath(); ctx.arc(o.x, o.y, r + 7, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Potes de Terracota
+  for (const pt of pots) {
+    if (pt.broken || pt.x < viewLeft || pt.x > viewRight) continue;
+    ctx.fillStyle = '#ea580c';
+    ctx.beginPath();
+    ctx.ellipse(pt.x, pt.y - 12, 11, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fdba74';
+    ctx.fillRect(pt.x - 7, pt.y - 26, 14, 4);
+  }
+
+  // Rochas
+  for (const rk of rocks) {
+    if (rk.smashed || rk.x < viewLeft || rk.x > viewRight) continue;
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.moveTo(rk.x - 22, rk.y + 4);
+    ctx.lineTo(rk.x - 12, rk.y - 20);
+    ctx.lineTo(rk.x + 6, rk.y - 24);
+    ctx.lineTo(rk.x + 22, rk.y + 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // Cachecol esvoaçante do personagem
+  if (player.scarf.length > 1) {
+    ctx.strokeStyle = '#f43f5e';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i < player.scarf.length - 1; i++) {
+      ctx.lineWidth = Math.max(2, 8 - i * 0.45);
+      ctx.beginPath();
+      ctx.moveTo(player.scarf[i].x, player.scarf[i].y);
+      ctx.lineTo(player.scarf[i + 1].x, player.scarf[i + 1].y);
+      ctx.stroke();
+    }
+  }
+
+  // Personagem & Prancha de Sandboard
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.rotate(player.angle);
+
+  // Aura Solar de Super-Velocidade
+  if (player.boostTimer > 0) {
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, -16, 34 + Math.sin(performance.now() * 0.02) * 3, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Prancha curvada
+  ctx.strokeStyle = '#fef3c7';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-18, -3);
+  ctx.lineTo(14, -3);
+  ctx.quadraticCurveTo(22, -3, 24, -8);
+  ctx.stroke();
+
+  // Silhueta do Nômade
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.moveTo(-8, -4);
+  ctx.lineTo(-4, -26);
+  ctx.lineTo(6, -26);
+  ctx.lineTo(9, -4);
+  ctx.closePath();
+  ctx.fill();
+
+  // Cabeça e Capuz
+  ctx.beginPath();
+  ctx.arc(1, -31, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+
+  // Partículas
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.life * 2);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Callouts de Manobras
+  ctx.font = '700 18px Cinzel, serif';
+  ctx.textAlign = 'center';
+  for (const c of callouts) {
+    ctx.globalAlpha = Math.max(0, c.life * 1.2);
+    ctx.fillStyle = c.color;
+    ctx.fillText(c.text, c.x, c.y);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+// Botões
+document.getElementById('btn-start').addEventListener('click', startGame);
+document.getElementById('btn-retry').addEventListener('click', startGame);
+
+window.onload = function () {
+  requestAnimationFrame(loop);
+};
+</script>
+<style id="fl-css">.fl-sel{outline:4px solid #ffd23a!important;outline-offset:4px}#fl-pause{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(6,6,10,.85);font-family:'Press Start 2P',monospace;color:#fff;text-align:center}#fl-pause.on{display:flex}#fl-pause h2{font-size:clamp(18px,3vw,30px);margin:0 0 10px}#fl-pause div{font-size:clamp(12px,1.8vw,18px);padding:10px 22px;color:#8793b8}#fl-pause div.s{color:#ffd23a}#fl-pause div.s:before{content:'> '}</style>
+<div id="fl-pause"><h2>PAUSA</h2><div id="fl-c" class="s">CONTINUAR</div><div id="fl-x">SAIR</div></div>
+<script>
+/* ponte com o fliperama: teclas, pausa (Esc), SAIR e menus pelo teclado */
+(()=>{const par=parent!==window,send=m=>{if(par)try{parent.postMessage(m,'*')}catch(e){}};
+const raf=window.requestAnimationFrame.bind(window);let paused=false,held=[];
+window.requestAnimationFrame=cb=>raf(t=>{if(paused)held.push(cb);else cb(t)});
+const P=document.getElementById('fl-pause'),C=document.getElementById('fl-c'),X=document.getElementById('fl-x');let pm=0;
+const setP=v=>{paused=v;(window.__flAC||[]).forEach(c=>{try{v?c.suspend():c.resume()}catch(_){}});P.classList.toggle('on',v);if(!v){const h=held;held=[];h.forEach(c=>raf(c))}};
+const draw=()=>{C.classList.toggle('s',!pm);X.classList.toggle('s',!!pm)};
+const back=()=>{try{(window.top||window).location.href='../../index.html'}catch(e){location.href='../../index.html'}};
+const exit=()=>{send({fliperama:'sair'});if(par)setTimeout(back,900);else back()};
+const btns=()=>[...document.querySelectorAll('.overlay.active button')].filter(b=>!b.disabled&&b.getClientRects().length);
+const OK=k=>k==='enter'||k===' '||k==='j';
+window.__flAct=()=>{const o={};['j','k','u','i','l','q','e','n','m','shift','control','alt'].forEach(a=>o[a]=[' ','Space']);return o};
+const sk=(t,m)=>document.body.dispatchEvent(new KeyboardEvent(t,{key:m[0],code:m[1],bubbles:true}));
+addEventListener('keydown',e=>{if(!e.isTrusted)return;const k=e.key.toLowerCase();if(!e.repeat)send({fliperama:'tecla',k,d:1});
+ if(k==='escape'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){pm=0;draw();setP(!paused)}return}
+ if(paused){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){if(k==='w'||k==='s'||k==='arrowup'||k==='arrowdown'){pm^=1;draw()}else if(OK(k)){if(pm)exit();else setP(false)}}return}
+ const b=btns();
+ if(b.length&&(OK(k)||k==='w'||k==='a'||k==='s'||k==='d'||k.startsWith('arrow'))){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;const i=b.findIndex(x=>x.classList.contains('fl-sel'));if(OK(k)){(b[i]||b[0]).click();return}
+  const d=(k==='s'||k==='d'||k==='arrowdown'||k==='arrowright')?1:-1;b.forEach(x=>x.classList.remove('fl-sel'));b[(i+d+b.length)%b.length].classList.add('fl-sel');return}
+ const mp=window.__fl_map&&window.__fl_map[k];if(mp){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)sk('keydown',mp);return}
+ if(window.__fl_key)window.__fl_key(k,1);if(k.startsWith('arrow')||k===' ')e.preventDefault()},true);
+addEventListener('keyup',e=>{if(!e.isTrusted)return;const k=e.key.toLowerCase();send({fliperama:'tecla',k,d:0});const mp=window.__fl_map&&window.__fl_map[k];if(mp){e.stopImmediatePropagation();sk('keyup',mp);return}if(window.__fl_key)window.__fl_key(k,0)},true);
+addEventListener('blur',()=>send({fliperama:'tecla',k:'*',d:0}));
+setInterval(()=>{const b=btns();document.querySelectorAll('.fl-sel').forEach(x=>{if(!b.includes(x))x.classList.remove('fl-sel')});if(b.length&&!b.some(x=>x.classList.contains('fl-sel')))b[0].classList.add('fl-sel')},150);
+window.__fl_map=Object.assign(__flAct(),{w:['ArrowUp','ArrowUp']});
+})();
+</script>
+</body>
+</html>
