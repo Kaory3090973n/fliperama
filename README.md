@@ -1,40 +1,92 @@
-[README.md](https://github.com/user-attachments/files/35756695/README.md)
+[README.md](https://github.com/user-attachments/files/35757666/README.md)
 # Fliperama
 
-Um fliperama online com jogos autorais, todos desenvolvidos por mim.
+Uma plataforma de jogos online que reúne diferentes experiências em um
+ambiente de fliperama 3D, com identidade visual própria, personalização
+de jogador e jogos acessíveis diretamente pelo navegador.
 
-**Acesse:** [kaory3090973n.github.io/fliperama](https://kaory3090973n.github.io/fliperama/)
+**Acesse:**
+[kaory3090973n.github.io/fliperama](https://kaory3090973n.github.io/fliperama/)
 
----
+------------------------------------------------------------------------
 
-## Sobre
+## Sobre o projeto
 
-O Fliperama reúne em um só lugar os jogos que eu crio. A proposta é simples: abrir o link, escolher um jogo e jogar, sem instalação e sem cadastro.
+O Fliperama é uma plataforma criada para reunir diferentes jogos em um
+único ambiente interativo, inspirado nos tradicionais salões de
+fliperama. A proposta é oferecer uma experiência que vai além de
+simplesmente selecionar um jogo, trazendo uma interface própria e
+recursos de interação com o jogador.
 
-Todos os jogos são de minha autoria, da ideia e das regras até o visual e a jogabilidade.
+Os jogos são desenvolvidos a partir de ideias próprias, referências e
+adaptações de títulos já existentes, explorando diferentes estilos e
+mecânicas. Cada jogo pode receber ajustes em sua apresentação e
+funcionamento, mantendo uma identidade visual integrada à plataforma.
 
-## Princípios
+## Funcionalidades
 
-- **Autoral:** cada jogo é criado do zero.
-- **Acessível:** roda direto no navegador, no computador ou no celular.
-- **Consistente:** os jogos compartilham uma identidade visual.
-- **Evolutivo:** novos jogos entram e os existentes são aprimorados com o tempo.
+-   **Ambiente 3D:** interface interativa inspirada em um salão de
+    fliperama, com navegação entre os jogos.
+-   **Perfil de jogador:** personalização de nome, avatar e descrição,
+    além da visualização de informações e progresso.
+-   **Progressão:** sistema de experiência (XP), níveis e conquistas que
+    acompanham a atividade do jogador.
+-   **Jogos e favoritos:** catálogo de jogos organizados em uma
+    interface própria, com possibilidade de marcar títulos favoritos.
+-   **Amigos:** área dedicada à visualização de jogadores cadastrados na
+    plataforma.
+-   **Notificações:** avisos sobre acontecimentos e conquistas durante a
+    utilização.
+-   **Configurações:** opções para controlar o som, os efeitos visuais
+    CRT e o modo de exibição.
 
-## Status
+## Desenvolvimento
 
-Em desenvolvimento contínuo. Jogos, modos e funcionalidades podem mudar.
+O projeto está em constante construção, passando por melhorias na
+interface, implementação de funcionalidades e expansão do catálogo de
+jogos.
+
+O desenvolvimento combina programação, experimentação e ferramentas de
+inteligência artificial. As ideias são exploradas e avaliadas
+visualmente antes de serem implementadas, permitindo testar diferentes
+possibilidades para a experiência e a identidade visual da plataforma.
+
+### Ferramentas utilizadas
+
+-   **Claude Sonnet 5.5:** principal ferramenta de auxílio na
+    programação, desenvolvimento e implementação das funcionalidades.
+-   **Gemini:** apoio na exploração de ideias, sugestões e
+    possibilidades para o projeto.
+-   **ChatGPT:** criação de referências e prévias visuais para avaliar
+    propostas de interface e elementos gráficos antes de sua
+    implementação.
 
 ## Tecnologia
 
-Desenvolvido com tecnologias web e hospedado no GitHub Pages.
+A plataforma utiliza HTML, CSS e JavaScript, com Three.js para a
+construção do ambiente tridimensional. Os jogos são organizados em
+diretórios individuais e integrados ao catálogo por meio de arquivos de
+configuração.
+
+O projeto é hospedado no GitHub Pages, permitindo seu acesso diretamente
+pelo navegador, sem necessidade de instalação.
 
 ## Executar localmente
 
-```bash
+Clone o repositório:
+
+``` bash
 git clone https://github.com/kaory3090973n/fliperama.git
 ```
 
-Abra o arquivo `index.html` no navegador.
+Entre na pasta do projeto e inicie um servidor local:
+
+``` bash
+cd fliperama
+python -m http.server 8000
+```
+
+Depois, acesse `http://localhost:8000` no navegador.
 
 ## Autor
 
