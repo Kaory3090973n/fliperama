@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35757666/README.md)
 # Fliperama
 
 Uma plataforma de jogos online que reúne diferentes experiências em um
