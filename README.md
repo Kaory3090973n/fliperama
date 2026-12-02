@@ -1,59 +1,41 @@
-# fliperama [README.md](https://github.com/user-attachments/files/35756008/README.md)
-# 🕹️ Fliperama
+[README.md](https://github.com/user-attachments/files/35756695/README.md)
+# Fliperama
 
-Um fliperama online com **jogos autorais**, todos criados por mim do zero.
+Um fliperama online com jogos autorais, todos desenvolvidos por mim.
 
-## 🎮 Jogue agora
-
-👉 **[https://kaory3090973n.github.io/fliperama/](https://kaory3090973n.github.io/fliperama/)**
-
-Basta abrir o link no navegador, do computador ou do celular. Não precisa instalar nada.
+**Acesse:** [kaory3090973n.github.io/fliperama](https://kaory3090973n.github.io/fliperama/)
 
 ---
 
-## 💡 Sobre o projeto
+## Sobre
 
-O **Fliperama** nasceu da vontade de reunir em um só lugar os jogos que eu crio. A ideia é ter uma espécie de máquina de arcade digital: você entra, escolhe um jogo e joga na hora.
+O Fliperama reúne em um só lugar os jogos que eu crio. A proposta é simples: abrir o link, escolher um jogo e jogar, sem instalação e sem cadastro.
 
-Todos os jogos são **de minha autoria**: da ideia e das regras até o visual e a jogabilidade.
+Todos os jogos são de minha autoria, da ideia e das regras até o visual e a jogabilidade.
 
-## ✨ Ideia geral
+## Princípios
 
-- 🕹️ **Um só lugar para vários jogos**: uma central onde cada jogo é uma "ficha" do fliperama.
-- 🎨 **Identidade própria**: os jogos seguem um estilo visual consistente.
-- 🌐 **Acesso direto pelo navegador**: sem downloads, sem cadastro.
-- 🔄 **Projeto vivo**: jogos novos entram, os existentes são ajustados e melhorados com o tempo.
+- **Autoral:** cada jogo é criado do zero.
+- **Acessível:** roda direto no navegador, no computador ou no celular.
+- **Consistente:** os jogos compartilham uma identidade visual.
+- **Evolutivo:** novos jogos entram e os existentes são aprimorados com o tempo.
 
-## 🚧 Status
+## Status
 
-O projeto está **em constante desenvolvimento**. Os jogos, modos e funcionalidades podem mudar, e novos títulos serão adicionados ao longo do tempo.
+Em desenvolvimento contínuo. Jogos, modos e funcionalidades podem mudar.
 
-## 🛠️ Tecnologias
+## Tecnologia
 
-Feito com tecnologias web e hospedado no **GitHub Pages**.
+Desenvolvido com tecnologias web e hospedado no GitHub Pages.
 
-## 📁 Estrutura
+## Executar localmente
 
-```
-fliperama/
-├── index.html      # Página principal do fliperama
-└── ...             # Arquivos e jogos do projeto
+```bash
+git clone https://github.com/kaory3090973n/fliperama.git
 ```
 
-## 🚀 Rodando localmente
+Abra o arquivo `index.html` no navegador.
 
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/kaory3090973n/fliperama.git
-   ```
-2. Abra o arquivo `index.html` no navegador.
+## Autor
 
-## 👤 Autor
-
-Criado por **kaory3090973n**.
-
-Feedbacks e sugestões são muito bem-vindos! 💬
-
----
-
-⭐ Se curtiu o projeto, deixe uma estrela no repositório!
+**kaory3090973n**
