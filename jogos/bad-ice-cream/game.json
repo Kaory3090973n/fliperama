@@ -3,5 +3,9 @@
   "cor": "#ff7ad0",
   "cor2": "#ece4d0",
   "preview": "maze",
-  "fonte": "Press Start 2P"
+  "fonte": "Press Start 2P",
+  "genero": "Labirinto",
+  "jogadores": "1 Jogador",
+  "ano": 2026,
+  "descricao": "Crie barreiras de gelo, quebre blocos em cadeia e colete todas as frutas antes que os monstros te congelem."
 }
