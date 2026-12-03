@@ -10,5 +10,6 @@
   "genero": "Tiro",
   "jogadores": "1 Jogador",
   "ano": 2026,
-  "descricao": "Defenda o desfiladeiro das hordas de bandidos, colete ouro e melhore seu revólver com o mercador ambulante."
+  "descricao": "Defenda o desfiladeiro das hordas de bandidos, colete ouro e melhore seu revólver com o mercador ambulante.",
+  "status": "verde"
 }
