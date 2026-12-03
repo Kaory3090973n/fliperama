@@ -10,7 +10,8 @@
     "genero": "Ação",
     "jogadores": "1 Jogador",
     "ano": 2026,
-    "descricao": "Uma clássica briga de rua em estilo arcade! Encare gangues, derrote inimigos e mostre quem é o mais forte da cidade."
+    "descricao": "Uma clássica briga de rua em estilo arcade! Encare gangues, derrote inimigos e mostre quem é o mais forte da cidade.",
+    "status": "verde"
   },
   {
     "pasta": "rei-da-pradaria",
@@ -25,7 +26,8 @@
     "genero": "Tiro",
     "jogadores": "1 Jogador",
     "ano": 2026,
-    "descricao": "Defenda o desfiladeiro das hordas de bandidos, colete ouro e melhore seu revólver com o mercador ambulante."
+    "descricao": "Defenda o desfiladeiro das hordas de bandidos, colete ouro e melhore seu revólver com o mercador ambulante.",
+    "status": "verde"
   },
   {
     "pasta": "junimo-kart",
@@ -40,7 +42,8 @@
     "genero": "Corrida",
     "jogadores": "1 Jogador",
     "ano": 2026,
-    "descricao": "Domine o impulso nos trilhos subterrâneos, salte abismos de cristal e colete relíquias raras."
+    "descricao": "Domine o impulso nos trilhos subterrâneos, salte abismos de cristal e colete relíquias raras.",
+    "status": "verde"
   },
   {
     "pasta": "bad-ice-cream",
@@ -52,7 +55,8 @@
     "genero": "Labirinto",
     "jogadores": "1 Jogador",
     "ano": 2026,
-    "descricao": "Crie barreiras de gelo, quebre blocos em cadeia e colete todas as frutas antes que os monstros te congelem."
+    "descricao": "Crie barreiras de gelo, quebre blocos em cadeia e colete todas as frutas antes que os monstros te congelem.",
+    "status": "verde"
   },
   {
     "pasta": "brotato",
@@ -64,7 +68,8 @@
     "genero": "Sobrevivência",
     "jogadores": "1 Jogador",
     "ano": 2026,
-    "descricao": "Sobreviva às ondas na arena, compre módulos orbitais e funda os iguais para ficar cada vez mais forte."
+    "descricao": "Sobreviva às ondas na arena, compre módulos orbitais e funda os iguais para ficar cada vez mais forte.",
+    "status": "verde"
   },
   {
     "pasta": "altos-odyssey",
@@ -76,7 +81,8 @@
     "genero": "Aventura",
     "jogadores": "1 Jogador",
     "ano": 2026,
-    "descricao": "Deslize pelas dunas ao entardecer, faça manobras aéreas e atravesse ruínas antigas sem tropeçar."
+    "descricao": "Deslize pelas dunas ao entardecer, faça manobras aéreas e atravesse ruínas antigas sem tropeçar.",
+    "status": "verde"
   },
   {
     "pasta": "crossy-road",
@@ -88,7 +94,8 @@
     "genero": "Arcade",
     "jogadores": "1 Jogador",
     "ano": 2026,
-    "descricao": "Atravesse estradas e rios pulando entre carros e troncos, e não fique para trás: a águia está de olho!"
+    "descricao": "Atravesse estradas e rios pulando entre carros e troncos, e não fique para trás: a águia está de olho!",
+    "status": "verde"
   },
   {
     "pasta": "build-up-tower",
@@ -100,7 +107,8 @@
     "genero": "Habilidade",
     "jogadores": "1 Jogador",
     "ano": 2026,
-    "descricao": "Empilhe andares com precisão, alcance a estratosfera e construa o maior arranha-céu da galáxia."
+    "descricao": "Empilhe andares com precisão, alcance a estratosfera e construa o maior arranha-céu da galáxia.",
+    "status": "verde"
   },
   {
     "pasta": "minhoca",
@@ -114,6 +122,7 @@
     "genero": "Arcade",
     "jogadores": "1 Jogador",
     "ano": 2026,
-    "descricao": "Guie a serpente, colete pontos e use turbo, ímã e escudo sem bater em si mesma. Três modos de jogo."
+    "descricao": "Guie a serpente, colete pontos e use turbo, ímã e escudo sem bater em si mesma. Três modos de jogo.",
+    "status": "verde"
   }
 ]
