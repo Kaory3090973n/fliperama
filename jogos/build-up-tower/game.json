@@ -3,5 +3,9 @@
   "cor": "#4de3ff",
   "cor2": "#ece4d0",
   "preview": "block",
-  "fonte": "Press Start 2P"
+  "fonte": "Press Start 2P",
+  "genero": "Habilidade",
+  "jogadores": "1 Jogador",
+  "ano": 2026,
+  "descricao": "Empilhe andares com precisão, alcance a estratosfera e construa o maior arranha-céu da galáxia."
 }
