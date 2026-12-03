@@ -6,5 +6,9 @@
   "fonte": "Press Start 2P",
   "logo": "logo.webp",
   "imagem": "capa.jpg",
-  "logoFiel": true
+  "logoFiel": true,
+  "genero": "Tiro",
+  "jogadores": "1 Jogador",
+  "ano": 2026,
+  "descricao": "Defenda o desfiladeiro das hordas de bandidos, colete ouro e melhore seu revólver com o mercador ambulante."
 }
