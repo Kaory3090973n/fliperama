@@ -6,7 +6,11 @@
     "cor2": "#ece4d0",
     "preview": "brawl",
     "logo": "logo.webp",
-    "imagem": "capa.jpg"
+    "imagem": "capa.jpg",
+    "genero": "Ação",
+    "jogadores": "1 Jogador",
+    "ano": 2026,
+    "descricao": "Uma clássica briga de rua em estilo arcade! Encare gangues, derrote inimigos e mostre quem é o mais forte da cidade."
   },
   {
     "pasta": "rei-da-pradaria",
@@ -17,7 +21,11 @@
     "fonte": "Press Start 2P",
     "logo": "logo.webp",
     "imagem": "capa.jpg",
-    "logoFiel": true
+    "logoFiel": true,
+    "genero": "Tiro",
+    "jogadores": "1 Jogador",
+    "ano": 2026,
+    "descricao": "Defenda o desfiladeiro das hordas de bandidos, colete ouro e melhore seu revólver com o mercador ambulante."
   },
   {
     "pasta": "junimo-kart",
@@ -28,7 +36,11 @@
     "fonte": "Press Start 2P",
     "logo": "logo.webp",
     "imagem": "capa.jpg",
-    "logoFiel": true
+    "logoFiel": true,
+    "genero": "Corrida",
+    "jogadores": "1 Jogador",
+    "ano": 2026,
+    "descricao": "Domine o impulso nos trilhos subterrâneos, salte abismos de cristal e colete relíquias raras."
   },
   {
     "pasta": "bad-ice-cream",
@@ -36,7 +48,11 @@
     "cor": "#ff7ad0",
     "cor2": "#ece4d0",
     "preview": "maze",
-    "fonte": "Press Start 2P"
+    "fonte": "Press Start 2P",
+    "genero": "Labirinto",
+    "jogadores": "1 Jogador",
+    "ano": 2026,
+    "descricao": "Crie barreiras de gelo, quebre blocos em cadeia e colete todas as frutas antes que os monstros te congelem."
   },
   {
     "pasta": "brotato",
@@ -44,7 +60,11 @@
     "cor": "#c98a4a",
     "cor2": "#ece4d0",
     "preview": "generic",
-    "fonte": "Press Start 2P"
+    "fonte": "Press Start 2P",
+    "genero": "Sobrevivência",
+    "jogadores": "1 Jogador",
+    "ano": 2026,
+    "descricao": "Sobreviva às ondas na arena, compre módulos orbitais e funda os iguais para ficar cada vez mais forte."
   },
   {
     "pasta": "altos-odyssey",
@@ -52,7 +72,11 @@
     "cor": "#ffb36b",
     "cor2": "#ece4d0",
     "preview": "run",
-    "fonte": "Press Start 2P"
+    "fonte": "Press Start 2P",
+    "genero": "Aventura",
+    "jogadores": "1 Jogador",
+    "ano": 2026,
+    "descricao": "Deslize pelas dunas ao entardecer, faça manobras aéreas e atravesse ruínas antigas sem tropeçar."
   },
   {
     "pasta": "crossy-road",
@@ -60,7 +84,11 @@
     "cor": "#ffd23a",
     "cor2": "#ece4d0",
     "preview": "run",
-    "fonte": "Press Start 2P"
+    "fonte": "Press Start 2P",
+    "genero": "Arcade",
+    "jogadores": "1 Jogador",
+    "ano": 2026,
+    "descricao": "Atravesse estradas e rios pulando entre carros e troncos, e não fique para trás: a águia está de olho!"
   },
   {
     "pasta": "build-up-tower",
@@ -68,7 +96,11 @@
     "cor": "#4de3ff",
     "cor2": "#ece4d0",
     "preview": "block",
-    "fonte": "Press Start 2P"
+    "fonte": "Press Start 2P",
+    "genero": "Habilidade",
+    "jogadores": "1 Jogador",
+    "ano": 2026,
+    "descricao": "Empilhe andares com precisão, alcance a estratosfera e construa o maior arranha-céu da galáxia."
   },
   {
     "pasta": "minhoca",
@@ -78,6 +110,10 @@
     "preview": "snake",
     "fonte": "Press Start 2P",
     "logo": "logo.webp",
-    "logoEscala": 0.9
+    "logoEscala": 0.9,
+    "genero": "Arcade",
+    "jogadores": "1 Jogador",
+    "ano": 2026,
+    "descricao": "Guie a serpente, colete pontos e use turbo, ímã e escudo sem bater em si mesma. Três modos de jogo."
   }
 ]
