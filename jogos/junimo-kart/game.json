@@ -5,5 +5,9 @@
   "preview": "race",
   "fonte": "Press Start 2P",
   "logo": "logo.png",
-  "imagem": "capa.jpg"
+  "imagem": "capa.jpg",
+  "genero": "Corrida",
+  "jogadores": "1 Jogador",
+  "ano": 2026,
+  "descricao": "Domine o impulso nos trilhos subterrâneos, salte abismos de cristal e colete relíquias raras."
 }
