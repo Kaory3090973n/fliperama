@@ -10,5 +10,6 @@
   "genero": "Arcade",
   "jogadores": "1 Jogador",
   "ano": 2026,
-  "descricao": "Guie a serpente, colete pontos e use turbo, ímã e escudo sem bater em si mesma. Três modos de jogo."
+  "descricao": "Guie a serpente, colete pontos e use turbo, ímã e escudo sem bater em si mesma. Três modos de jogo.",
+  "status": "verde"
 }
