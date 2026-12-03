@@ -3,5 +3,9 @@
   "cor": "#ffb36b",
   "cor2": "#ece4d0",
   "preview": "run",
-  "fonte": "Press Start 2P"
+  "fonte": "Press Start 2P",
+  "genero": "Aventura",
+  "jogadores": "1 Jogador",
+  "ano": 2026,
+  "descricao": "Deslize pelas dunas ao entardecer, faça manobras aéreas e atravesse ruínas antigas sem tropeçar."
 }
